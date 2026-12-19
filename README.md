@@ -1,4 +1,4 @@
-# CourtLab V3.5 — Badminton tactics board
+# CourtLab V3.6 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -49,3 +49,12 @@ Bản lưu V1/V2 được sao chép sang thư viện V3 khi mở lần đầu, k
 - `clay-asset.js`: đọc GLB 2.0, nội suy pose, skinning và vật liệu; `clay-mesh.js`: chiếu và dựng lưới WebGL hoặc CPU, dùng mô hình thủ tục khi không tải được GLB.
 - Tái tạo bộ asset gốc bằng Blender 4.3 và Node: `node generate-studio-poses.cjs`, sau đó `blender -b --python studio-build.py -- male court`, lặp lại với `male studio`, `female court`, `female studio`. Không cần Blender khi chạy website. Mô hình được tạo riêng cho CourtLab, không dùng asset bên thứ ba.
 - Kiểm thử: `node tests.cjs`. Các chiến thuật, tên và ảnh trước đây vẫn dùng schema cũ.
+
+## V3.6 — Motion Capture Studio
+- Trong 3D, chọn **Motion Capture**, chọn kỹ thuật và tay cầm vợt, tải video MP4/WebM/MOV (trình duyệt phải hỗ trợ codec; 0,3–12 giây, tối đa 100 MB). Chỉ dùng video tự quay/có quyền sử dụng; tốt nhất quay một người toàn thân, không bị che và máy quay ổn định.
+- Khi bấm Phân tích, trình duyệt tải MediaPipe Tasks Vision 0.10.21 và Pose Landmarker Full từ CDN (cần Internet). Nếu WebGL không khả dụng, dùng BlazePose Full với TensorFlow.js 4.22.0 / pose-detection 2.1.3, backend WASM hoặc CPU. Video đọc bằng Object URL tại thiết bị, không tải video lên máy chủ. Tối đa khoảng 20 khung hình lấy mẫu mỗi giây, 33 điểm WORLD 3D; kiểm tra đủ điểm, sửa khoảng mất khớp ngắn và lọc nhiễu.
+- Retarget thân, tay, chân, đầu và bàn chân vào skeleton 16 khớp của GLB. Tỷ lệ nhân vật giữ nguyên; tay trái được đảo sang tay phải vì model gốc cầm vợt tay phải. Góc nhìn gốc được căn theo vai/hông đầu clip; điểm chạm cầu do người dùng đánh dấu.
+- Xem song song video/nhân vật, xoay model, tua và phát. Lưu tối đa một clip mỗi kỹ thuật vào localStorage (chỉ landmark, không lưu video); đánh dấu dùng trên sân để thay clip mặc định, bỏ đánh dấu và lưu để tắt. Clip áp dụng cho kỹ thuật tương ứng trong tất cả chiến thuật trên trình duyệt, không đi kèm JSON chiến thuật. Xuất/nhập riêng pose JSON để sao lưu. Không lưu/chia sẻ video hay landmark vào repo.
+- Độ sâu và góc khớp là ước lượng monocular; không đo chính xác bước di chuyển tuyệt đối, bật nhảy, tiếp xúc cầu, vợt hay cổ tay xoay nhanh. Giữ toạ độ tactical và đích cầu. Ở đầu/cuối clip trên sân, pha trộn animation mặc định để hồi vị. Chưa có dữ liệu vận động viên mặc định; người dùng tải video của mình.
+- Tài liệu MediaPipe: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
+- `clay-capture.js`: chuẩn hóa landmark, dẫn xuất skeleton và nội suy; `capture-studio.js`: chọn video, phân tích, xem/tua, quản lý clip. `node tests.cjs`: 32 kiểm thử, gồm fixture pose tổng hợp kiểm tra toán học, không phải motion capture vận động viên.

@@ -48,7 +48,7 @@ const ClayAsset=(()=>{
   const clips=new Map();
   for(const a of json.animations||[]){let duration=0;const tracks=a.channels.map(ch=>{const sm=a.samplers[ch.sampler],times=accessor(sm.input),values=accessor(sm.output);duration=Math.max(duration,times[times.length-1]);return {node:ch.target.node,path:ch.target.path,times,values,step:sm.interpolation==='STEP',size:ch.target.path==='rotation'?4:3};}).filter(t=>['translation','rotation','scale'].includes(t.path));clips.set(a.name,{tracks,duration});}
   const inv=joints.map((_,i)=>ibm.subarray(i*16,i*16+16));
-  return {count,positions,normals,joints:jointData,weights,materialIDs,materials,indices,defaults,parents,clipNames:[...clips.keys()],clips,skinJoints:joints,inv};
+  return {nodeNames:json.nodes.map(n=>n.name),count,positions,normals,joints:jointData,weights,materialIDs,materials,indices,defaults,parents,clipNames:[...clips.keys()],clips,skinJoints:joints,inv};
  }
  function sample(track,time){
   const t=track.times,sz=track.size,n=t.length;let lo=0,hi=n-1;
@@ -66,7 +66,17 @@ const ClayAsset=(()=>{
   if(t<=0)return a;if(t>=1)return b;
   return a.map((x,i)=>({translation:x.translation.map((v,j)=>mix(v,b[i].translation[j],t)),rotation:slerp(x.rotation,b[i].rotation,t),scale:x.scale.map((v,j)=>mix(v,b[i].scale[j],t)),matrix:x.matrix}));
  }
+ function capturedPose(asset,s){
+  const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=(v,f=[0,1,0])=>Math.hypot(...v)>1e-7?mul(v,1/Math.hypot(...v)):f;
+  const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+  const qbetween=(a,b)=>{a=norm(a);b=norm(b);const d=dot(a,b);if(d<-.9999){const ax=norm(cross(a,Math.abs(a[0])<.9?[1,0,0]:[0,0,1]));return [...ax,0];}const q=[...cross(a,b),1+d];return mul(q,1/(Math.hypot(...q)||1));};
+  const qrot=(q,v)=>{const t=mul(cross(q.slice(0,3),v),2);return add(v,add(mul(t,q[3]),cross(q.slice(0,3),t)));};
+  const points={pelvis:[s.pelvis,[0,1,0],s.hipYaw],spine:[s.pelvis,sub(s.neck,s.pelvis),s.twist],neck:[s.neck,sub(s.head,s.neck),s.twist*.25],head:[s.head,s.headUp,s.twist*.25]};
+  for(let i=0;i<2;i++){const k=i?'R':'L',a=s.arms[i],l=s.legs[i];points['upper_arm.'+k]=[a.shoulder,sub(a.elbow,a.shoulder)];points['forearm.'+k]=[a.elbow,sub(a.hand,a.elbow)];points['hand.'+k]=[a.hand,i?s.racket:a.handDir];points['thigh.'+k]=[l.hip,sub(l.knee,l.hip)];points['shin.'+k]=[l.knee,sub(l.ankle,l.knee)];points['foot.'+k]=[l.ankle,s.feet[i]];}
+  return asset.defaults.map((n,i)=>{const goal=points[asset.nodeNames[i]];if(!goal)return {...n};const [position,direction,yaw=0]=goal,turn=[0,Math.sin(yaw/2),0,Math.cos(yaw/2)],old=qmul(turn,n.rotation),d=qbetween(qrot(old,[0,1,0]),direction);return {...n,translation:position,rotation:qmul(d,old)};});
+ }
  function choosePose(asset,p){
+  if(p.capture){const c=capturedPose(asset,p.capture);if(p.capturePreview)return c;const phase=p.phase||0,w=smooth(Math.min(phase/.08,(1-phase)/.10));return blendPose(clipPose(asset,p.shot,phase),c,w);}
   const ready=clipPose(asset,'ready',0),run=p.active?clipPose(asset,'run',p.cycle??((p.travel||0)*2)%1):ready;
   const runWeight=p.active?clamp((p.stepAmount||0)*4.4):0;
   if(!p.actor)return blendPose(ready,run,runWeight);
@@ -107,6 +117,6 @@ const ClayAsset=(()=>{
  function get(style,detail){return assets.get(key(style,detail))|| (detail?assets.get(key(style,false)):null);}
  function state(style,detail){return assets.has(key(style,detail))?'ready':failed.has(key(style,detail))?'unavailable':pending.has(key(style,detail))?'loading':'idle';}
  function renderData(cam,base,color,index,style,pose,detail){const a=get(style,detail);if(!a)return null;return {...projectAsset(a,cam,base,color,pose),assetType:assets.has(key(style,detail))?(detail?'studio':'court'):'court'};}
- return {parse,load,get,state,renderData,projectAsset,skinMatrices,clipPose,choosePose,revision:()=>revision};
+ return {parse,load,get,state,renderData,projectAsset,skinMatrices,clipPose,choosePose,capturedPose,revision:()=>revision};
 })();
 if(typeof module!=='undefined')module.exports=ClayAsset;

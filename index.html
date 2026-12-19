@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101617">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3.5">
+<link rel="stylesheet" href="style.css?v=3.6">
 </head>
 <body>
 <a class="skip-link" href="#board">Đến bảng chiến thuật</a>
@@ -41,7 +41,7 @@
       <div class="focus-tools" hidden><button class="smallbtn" data-tool="move">Di chuyển</button><button class="smallbtn" data-tool="arrow">Hướng chạy</button><button class="smallbtn" data-tool="shot">Đường cầu</button><button class="smallbtn" data-tool="erase">Xóa nét</button><button class="smallbtn" id="focus-ball">Quả cầu</button><button class="smallbtn" id="focus-undo">Hoàn tác</button><button class="smallbtn" id="focus-redo">Làm lại</button></div>
       <div class="court-stage">
         <div class="orientation-controls" id="orientation-controls" role="group" aria-label="Hướng sân 2D"><span>Hướng sân</span><div class="view-switch"><button class="smallbtn" id="court-horizontal" aria-pressed="true"><span aria-hidden="true">▭</span> Ngang</button><button class="smallbtn" id="court-vertical" aria-pressed="false"><span aria-hidden="true">▯</span> Dọc</button></div></div>
-        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button><button class="smallbtn" id="rig-open">Xem cận cảnh</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
+        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button><button class="smallbtn" id="rig-open">Xem cận cảnh</button><button class="smallbtn capture-trigger" id="capture-open">Motion Capture</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
         <div class="court" id="court">
           <canvas id="court-canvas" tabindex="0" aria-label="Sân cầu lông. Khi chọn công cụ vẽ, dùng phím mũi tên và Space để chọn điểm."></canvas><span id="keyboard-cursor" aria-hidden="true" hidden>+</span>
           <button class="marker p-0" data-player="0" aria-label="Di chuyển người chơi A1" title="A1: kéo thả hoặc phím mũi tên"><span class="marker-id">A1</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 1</span></button>
@@ -90,7 +90,7 @@
   <section class="rally-library" id="rallies">
     <div class="library-head"><div><h2>Thư viện pha cầu</h2><p>Chọn tình huống minh họa để mở, phát lại và chỉnh sửa trực tiếp.</p></div></div>
     <div id="rally-cards" class="rally-cards"></div>
-    <p class="simulation-note">Động tác và quỹ đạo cầu mang tính minh họa chiến thuật; không phải dữ liệu motion capture hay mô phỏng vật lý thực.</p>
+    <p class="simulation-note">Quỹ đạo cầu mang tính minh họa chiến thuật. Clip mặc định được tạo thủ công; Motion Capture dùng pose AI từ video bạn tải lên, không phải đo vật lý chính xác.</p>
   </section>
   <section id="my-tactics" class="rally-library">
       <div class="library-head"><div><h2>Chiến thuật của tôi</h2><p>Lưu trên trình duyệt này. Xuất JSON để sao lưu hoặc chuyển thiết bị.</p></div><button class="smallbtn" id="load">Mở thư viện</button></div>
@@ -108,15 +108,41 @@
  <div class="rig-view-options"><label class="rig-range"><span>Góc nhìn</span><input id="rig-angle" type="range" min="-180" max="180" value="12" step="1" aria-label="Xoay nhân vật"></label><label class="rig-range"><span>Thu phóng <output id="rig-zoom-value">1.0×</output></span><input id="rig-zoom" type="range" min=".8" max="1.4" step=".1" value="1" aria-label="Thu phóng nhân vật"></label></div>
  <div class="rig-transport"><button class="btn primary" id="rig-play" aria-pressed="false">▶ Phát động tác</button><label class="rig-range"><span>Tiến độ <output id="rig-time">0%</output></span><input id="rig-scrub" aria-label="Tua động tác" type="range" min="0" max="1" step=".01" value="0"></label></div>
 </dialog>
-<script src="clay-rig.js?v=3.5"></script>
-<script src="model.js?v=3.5"></script>
-<script src="court.js?v=3.5"></script>
-<script src="clay-player.js?v=3.5"></script>
-<script src="clay-asset.js?v=3.5"></script>
-<script src="clay-mesh.js?v=3.5"></script>
-<script src="court3d.js?v=3.5"></script>
-<script src="samples.js?v=3.5"></script>
-<script src="storage.js?v=3.5"></script>
-<script src="app.js?v=3.5"></script>
+<dialog id="capture-dialog" class="capture-dialog" aria-labelledby="capture-title">
+ <div class="rig-header"><div><h2 id="capture-title">Motion Capture Studio</h2><p>Từ video đánh cầu của bạn đến chuyển động Soft Clay 3D.</p></div><button class="smallbtn" id="capture-close" aria-label="Đóng Motion Capture">✕</button></div>
+ <div class="capture-settings">
+  <label><span>Kỹ thuật</span><select id="capture-shot"><option value="smash">Smash / Đập cầu</option><option value="clear">Clear / Phông cầu</option><option value="drop">Drop / Bỏ nhỏ</option><option value="drive">Drive / Tạt cầu</option><option value="net">Net Shot / Gài lưới</option><option value="lift">Lift / Nâng cầu</option><option value="serve">Giao cầu</option><option value="block">Block / Chặn cầu</option></select></label>
+  <label><span>Tay cầm vợt trong video</span><select id="capture-hand"><option value="right">Tay phải</option><option value="left">Tay trái (đảo sang tay phải)</option></select></label>
+  <label><span>Nhân vật xem trước</span><select id="capture-player"></select></label>
+ </div>
+ <div class="capture-panes">
+  <div class="capture-pane"><div class="capture-label">Video tham chiếu</div><div class="capture-video-wrap"><video id="capture-video" playsinline muted preload="metadata" controls hidden></video><div id="capture-empty" class="capture-empty"><strong>Tải video của bạn lên</strong><span>MP4 / WebM / MOV · 0,3–12 giây · tối đa 100 MB</span><label class="btn capture-file-label" for="capture-file">Chọn video</label></div></div><div class="capture-file-row"><label class="smallbtn capture-file-label" for="capture-file">Đổi video</label><span id="capture-file-name">Chưa chọn video</span></div><input id="capture-file" type="file" accept="video/*,.mp4,.webm,.mov" class="capture-sr" aria-label="Tải video đánh cầu"></div>
+  <div class="capture-pane"><div class="capture-label">Soft Clay · 3D</div><div class="capture-model-wrap"><canvas id="capture-canvas" aria-label="Nhân vật tái hiện chuyển động"></canvas><span id="capture-model-status" class="rig-model-status">Model 3D</span></div><label class="rig-range"><span>Xoay nhân vật</span><input id="capture-angle" type="range" min="-180" max="180" value="12" aria-label="Xoay model Motion Capture"></label></div>
+ </div>
+ <p class="capture-note">Quay rõ toàn thân một người trong khung, ánh sáng tốt. Chỉ dùng video bạn có quyền sử dụng. Video được đọc trên thiết bị; lần đầu phải tải mô hình AI từ Internet. AI ước lượng 33 điểm cơ thể, không theo dõi chính xác mặt vợt, độ cao bật nhảy hay cầu.</p>
+ <div class="capture-actions"><button id="capture-analyze" class="btn primary" disabled>Phân tích video</button><button id="capture-cancel" class="smallbtn" hidden>Hủy phân tích</button><label class="smallbtn capture-file-label" for="capture-import">Nhập pose JSON</label><input id="capture-import" class="capture-sr" type="file" accept=".json,application/json" aria-label="Nhập dữ liệu pose JSON"></div>
+ <progress id="capture-progress" max="100" value="0" hidden aria-label="Tiến độ phân tích"></progress>
+ <p id="capture-status" class="capture-status" role="status" aria-live="polite">Hãy chọn video hoặc nhập clip pose đã xuất.</p>
+ <div class="capture-review" id="capture-review" hidden>
+  <div class="rig-transport"><button class="btn primary" id="capture-play" aria-pressed="false">▶ Phát clip</button><label class="rig-range"><span>Thời gian <output id="capture-time">0,00s</output></span><input id="capture-scrub" type="range" min="0" max="1" step=".005" value="0" aria-label="Tua clip motion capture"></label></div>
+  <div class="capture-contact"><label class="rig-range"><span>Điểm chạm cầu <output id="capture-contact-time">0,00s</output></span><input id="capture-contact" type="range" min=".05" max=".95" step=".01" value=".29" aria-label="Thời điểm chạm cầu"></label><button id="capture-set-contact" class="smallbtn">Đặt từ thời điểm đang xem</button></div>
+  <p class="capture-note">Đặt thời điểm vợt chạm cầu để clip khớp timeline chiến thuật. Toạ độ người chơi và đích cầu trên sân không đổi.</p>
+  <label class="capture-enable"><input type="checkbox" id="capture-enable" checked> Dùng clip này thay animation mặc định của kỹ thuật trên sân 3D</label>
+  <div class="capture-actions"><button class="btn primary" id="capture-save">Lưu clip</button><button class="smallbtn" id="capture-export">Xuất pose JSON</button><button class="smallbtn" id="capture-delete" hidden>Xóa clip đã lưu</button></div>
+  <p id="capture-saved" class="capture-note">Clip lưu trên trình duyệt này (không đồng bộ giữa thiết bị); xuất JSON để sao lưu. Video không được lưu.</p>
+ </div>
+</dialog>
+<script src="clay-capture.js?v=3.6"></script>
+<script src="clay-rig.js?v=3.6"></script>
+<script src="model.js?v=3.6"></script>
+<script src="court.js?v=3.6"></script>
+<script src="clay-player.js?v=3.6"></script>
+<script src="clay-asset.js?v=3.6"></script>
+<script src="clay-mesh.js?v=3.6"></script>
+<script src="court3d.js?v=3.6"></script>
+<script src="samples.js?v=3.6"></script>
+<script src="storage.js?v=3.6"></script>
+<script src="app.js?v=3.6"></script>
+<script src="capture-studio.js?v=3.6"></script>
 </body>
 </html>

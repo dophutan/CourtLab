@@ -92,3 +92,51 @@ test('GLB court and studio variants share motion and project a finite model at a
  }
 });
 console.log(passed+' total tests including original GLB assets and skin animation passed');
+// Synthetic pose fixture tests. These are mathematical test joints, NEVER real athlete motion.
+const Capture=require('./clay-capture.js');
+function captureFixture(){
+ const frames=Array.from({length:21},(_,i)=>{
+  const t=i/20,raise=Math.sin(Math.PI*t),P=Array.from({length:33},()=>[0,-1.5,.05,1]),set=(i,x,y,z=0)=>P[i]=[x,-y,z,1];
+  set(23,-.14,.82);set(24,.14,.82);set(11,-.23,1.38,.04);set(12,.23,1.38,.04);set(7,-.09,1.65,.07);set(8,.09,1.65,.07);
+  set(13,-.41,1.16,.1);set(15,-.37,1.04,.3);set(19,-.36,1.06,.45);set(17,-.38,1.03,.46);
+  set(14,.4,1.15+.40*raise,.14);set(16,.41,1.13+.75*raise,.38);set(20,.42,1.16+.82*raise,.50);set(18,.40,1.15+.82*raise,.50);
+  for(const [x,k,a,b,c,d,e] of [[-.25,-1,25,27,29,31,23],[.25,1,26,28,30,32,24]]){set(a,x,.44,.14*k);set(b,x,.1,.12*k);set(c,x,.05,.1*k);set(d,x,.05,.3+.12*k);}
+  return {t,landmarks:P};
+ });
+ return {version:1,source:'mediapipe-world',shot:'smash',duration:1,hand:'right',contact:.5,frames};
+}
+test('capture validates schema, rejects bad or sparse landmark data',()=>{
+ const f=captureFixture();assert.equal(Capture.prepare(f).quality,100);
+ assert.throws(()=>Capture.prepare({...f,frames:f.frames.slice(0,3)}));assert.throws(()=>Capture.prepare({...f,shot:'__proto__'}));
+ const missed=structuredClone(f);missed.frames.forEach(p=>p.landmarks.forEach(x=>x[3]=0));assert.throws(()=>Capture.prepare(missed));
+});
+test('captured pose uses fixed limb lengths, stable ground contact and distinct overhead motion',()=>{
+ const p=Capture.prepare(captureFixture()),a=Capture.sample(p,0),b=Capture.sample(p,.5);
+ assert.ok(b.arms[1].hand[1]>a.arms[1].hand[1]+.3);
+ for(const s of [a,b,Capture.sample(p,1)]){
+  assert.ok(Math.abs(Math.min(...s.legs.map(l=>l.ankle[1]))-.12)<1e-6);
+  for(const l of s.legs){assert.ok(Math.abs(Rig.len(Rig.sub(l.hip,l.knee))-.385)<1e-6);assert.ok(Math.abs(Rig.len(Rig.sub(l.knee,l.ankle))-.37)<1e-6);}
+  for(const arm of s.arms){assert.ok(Math.abs(Rig.len(Rig.sub(arm.shoulder,arm.elbow))-.303)<1e-6);assert.ok(Math.abs(Rig.len(Rig.sub(arm.elbow,arm.hand))-.295)<1e-6);}
+ }
+ const left=Capture.prepare({...captureFixture(),hand:'left'});assert.ok(Capture.sample(left,.5).arms[0].hand[1]>Capture.sample(left,0).arms[0].hand[1]+.3);
+});
+test('contact retiming preserves start, impact and endpoint',()=>{assert.equal(Capture.mapPhase(0,.6,.29),0);assert.equal(Capture.mapPhase(.29,.6,.29),.6);assert.equal(Capture.mapPhase(1,.6,.29),1);});
+test('retargeted pose drives all four GLBs and has finite skinning',()=>{
+ const p=Capture.prepare(captureFixture()),capture=Capture.sample(p,.5);
+ for(const style of ['male','female'])for(const level of ['court','studio']){
+  const a=readAsset('softclay-'+style+'-'+level+'.glb'),motion={...Rig.motion(0),capture,capturePreview:true},m=Asset.skinMatrices(a,motion),d=Asset.capturedPose(a,capture);
+  assert.ok(m.every(x=>x.every(Number.isFinite)));
+  const i=a.nodeNames.indexOf('hand.R');assert.deepEqual(d[i].translation,capture.arms[1].hand);
+  assert.ok(d[i].rotation.every(Number.isFinite));
+  const g=Asset.projectAsset(a,Mesh.closeCamera(600,400),[0,0,0],'#56adff',motion);assert.ok(g.verts.every(Number.isFinite)&&g.bounds.every(Number.isFinite));
+ }
+});
+test('saved capture can enable/disable board motion without changing tactical coordinates',()=>{
+ const store=new Map();global.localStorage={setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null};global.ClayCapture=Capture;
+ const p=Capture.prepare(captureFixture()),route={a:[.3,.3],b:[.7,.6],c:[.5,.5]};Capture.commit('smash',p,true);
+ const a=Rig.motion(0,null,null,.29,'smash','0',1,route),b=Rig.motion(1,null,null,.29,'smash','0',1,route);
+ assert.ok(a.capture);assert.equal(a.jump,0);assert.equal(b.capture,null);assert.deepEqual(Rig.visualRoute(route,'smash',0).b,route.b);
+ Capture.commit('smash',p,false);assert.equal(Rig.motion(0,null,null,.29,'smash','0').capture,null);
+ Capture.remove('smash');assert.equal(Capture.get('smash'),null);delete global.localStorage;delete global.ClayCapture;
+});
+console.log(passed+' total tests including motion capture retargeting and activation passed');

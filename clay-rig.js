@@ -49,7 +49,8 @@ const ClayRig=(()=>{
   const jump=actor&&shot==='smash'?.31*Math.sin(Math.PI*clamp((u-.08)/.43))**2:0;
   const pose=actor?strikingPose(shot,u):ready;
   const swing=actor?Math.sin(Math.PI*clamp(u/.64)):0;
-  return {facing,active,gait,travel,cycle:(travel*cycles)%1,stepAmount,bob,jump,swing,shot,actor,receive,pose,phase:u,duration};
+  const capture=actor&&typeof ClayCapture!=='undefined'?ClayCapture.forMotion(shot,u,contactPhase(shot)):null;
+  return {facing,active,gait,travel,capture,cycle:(travel*cycles)%1,stepAmount,bob,jump:capture?0:jump,swing,shot,actor,receive,pose,phase:u,duration};
  }
  // Joint solving for fixed-length limbs: target is clamped to reach, pole sets bend plane.
  function solve(a,target,l1,l2,pole){
@@ -58,6 +59,7 @@ const ClayRig=(()=>{
   return {joint:add(a,add(mul(direction,along),mul(b,height))),end:add(a,mul(direction,d))};
  }
  function skeleton(p){
+  if(p.capture)return p.capture;
   const q=p.pose||ready,reach=q.reach||0,crouch=q.crouch||0,step=p.stepAmount||0,gait=p.gait||0,jump=p.jump||0;
   const u=p.phase||0,overhead=['smash','clear','drop'].includes(p.shot),landing=p.actor&&p.shot==='smash'?Math.sin(Math.PI*clamp((u-.46)/.22))**2:0;
   const load=p.actor?Math.sin(Math.PI*clamp(u/(contactPhase(p.shot)||.23))):0,shift=p.actor?.055*q.twist+.055*reach:0,runLean=p.active&&!p.actor?.05*Math.abs(gait):0;
