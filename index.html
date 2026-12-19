@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CourtLab – Bảng chiến thuật cầu lông đánh đôi tương tác. Sắp xếp vị trí, vẽ đường cầu và mô phỏng tình huống.">
+<title>CourtLab — Bảng chiến thuật cầu lông</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#board"><span class="brandmark"><span></span><span></span><span></span></span><span>Court<span class="brandaccent">Lab</span><small>BADMINTON TACTICS</small></span></a>
+  <nav aria-label="Điều hướng"><a class="navlink active" href="#board">Bảng chiến thuật</a><a class="navlink" href="#library">Đội hình mẫu</a></nav>
+  <div class="header-actions"><button id="save" class="btn secondary" title="Lưu chiến thuật trên thiết bị">Lưu chiến thuật</button><button id="export" class="btn primary">Xuất ảnh</button></div>
+</header>
+<main>
+  <section class="intro"><div><div class="eyebrow">PHÒNG CHIẾN THUẬT</div><h1>Làm chủ từng vị trí<span class="brandaccent">.</span></h1><p>Mô phỏng chiến thuật đánh đôi, từng bước di chuyển trên sân.</p></div><div class="mode-note"><span class="mode-dot"></span> Đánh đôi <span class="mode-sep">/</span> 4 người chơi</div></section>
+  <div class="workspace" id="board">
+    <aside class="toolpanel panel" aria-label="Công cụ">
+      <h2>Công cụ</h2>
+      <div class="tools">
+        <button class="tool selected" data-tool="move" aria-pressed="true"><span class="toolicon">✥</span><span>Di chuyển</span></button>
+        <button class="tool" data-tool="arrow" aria-pressed="false"><span class="toolicon">↗</span><span>Hướng chạy</span></button>
+        <button class="tool" data-tool="shot" aria-pressed="false"><span class="toolicon dashed">⤳</span><span>Đường cầu</span></button>
+        <button class="tool" id="ball-toggle" aria-pressed="false"><span class="toolicon">◈</span><span>Quả cầu</span></button>
+        <button class="tool" data-tool="erase" aria-pressed="false"><span class="toolicon">⌫</span><span>Xóa nét</span></button>
+      </div>
+      <div class="toolbottom"><button class="tool" id="undo"><span class="toolicon">↶</span><span>Hoàn tác</span></button><button class="tool" id="reset"><span class="toolicon">↺</span><span>Đặt lại</span></button></div>
+    </aside>
+    <section class="boardpanel panel">
+      <div class="panelhead"><div><h2>Bảng chiến thuật</h2><p id="formation-label">Đội hình tự do</p></div><div class="boardhead-actions"><button class="smallbtn" id="zones" aria-pressed="false">Vùng bao sân</button><button class="smallbtn" id="clear">Xóa nét vẽ</button></div></div>
+      <div class="court-stage">
+        <div class="court-legend"><span><i class="team-dot blue"></i> ĐỘI A</span><span class="net-label">LƯỚI</span><span>ĐỘI B <i class="team-dot orange"></i></span></div>
+        <div class="court" id="court">
+          <canvas id="court-canvas" aria-label="Sân cầu lông, kéo thả người chơi hoặc vẽ chiến thuật"></canvas>
+          <button class="marker p-0" data-player="0" aria-label="Di chuyển người chơi A1" title="A1: kéo thả hoặc phím mũi tên">A1</button>
+          <button class="marker p-1" data-player="1" aria-label="Di chuyển người chơi A2" title="A2: kéo thả hoặc phím mũi tên">A2</button>
+          <button class="marker p-2" data-player="2" aria-label="Di chuyển người chơi B1" title="B1: kéo thả hoặc phím mũi tên">B1</button>
+          <button class="marker p-3" data-player="3" aria-label="Di chuyển người chơi B2" title="B2: kéo thả hoặc phím mũi tên">B2</button>
+          <button id="shuttle" class="shuttle" aria-label="Di chuyển quả cầu" title="Kéo thả quả cầu" hidden>◆</button>
+        </div>
+        <div class="courtfoot"><span id="hint">Kéo thả các người chơi để sắp xếp vị trí.</span><span>13,40 × 6,10 m</span></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-heading"><div><h3>Chuỗi di chuyển</h3><p id="timeline-desc">Lưu vị trí để phát lại tình huống.</p></div><button class="smallbtn" id="add-step">+ Thêm bước</button></div>
+        <div class="timeline-row"><button id="play" class="playbtn" aria-label="Phát lại chuỗi">▶</button><div id="steps" class="steps"></div><button id="clear-steps" class="smallbtn">Xóa chuỗi</button></div>
+      </div>
+    </section>
+    <aside class="rightpanel panel" id="library">
+      <div class="sidebar-section"><h2>Đội hình mẫu</h2><p class="aside-subtitle">Chọn tình huống để bắt đầu</p>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="sidebar-section players-section"><h2>Người chơi</h2><div class="teamgroup"><span>Đội A</span><div class="playerrow"><i class="player-dot" style="--c:#56adff">A1</i><input aria-label="Tên người chơi A1" data-name="0" maxlength="18" value="Người chơi 1"></div><div class="playerrow"><i class="player-dot" style="--c:#70e0bd">A2</i><input aria-label="Tên người chơi A2" data-name="1" maxlength="18" value="Người chơi 2"></div></div><div class="teamgroup"><span>Đội B</span><div class="playerrow"><i class="player-dot" style="--c:#ffb965">B1</i><input aria-label="Tên người chơi B1" data-name="2" maxlength="18" value="Người chơi 3"></div><div class="playerrow"><i class="player-dot" style="--c:#fa82a5">B2</i><input aria-label="Tên người chơi B2" data-name="3" maxlength="18" value="Người chơi 4"></div></div></div>
+    </aside>
+  </div>
+  <div class="bottomrow"><span>Gợi ý: chọn Hướng chạy hoặc Đường cầu, sau đó kéo trên sân để vẽ.</span><button class="textbtn" id="load">Mở chiến thuật đã lưu</button></div>
+</main>
+<footer><span>CourtLab</span><span>Bảng chiến thuật cầu lông</span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
