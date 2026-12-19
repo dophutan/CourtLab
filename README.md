@@ -1,4 +1,4 @@
-# CourtLab V3.4 — Badminton tactics board
+# CourtLab V3.5 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -40,3 +40,12 @@ Bản lưu V1/V2 được sao chép sang thư viện V3 khi mở lần đầu, k
 - Khớp tay/chân giải động học ngược hai đoạn với độ dài cố định. Tư thế sẵn sàng, cú đánh và bước chân khác nhau theo 8 kỹ thuật; chuẩn bị, chạm cầu, theo đà và hồi vị. Đường cầu giữ tại điểm xuất phát trong lúc chuẩn bị nếu đã chọn người đánh. Khi điểm chạm là Người đánh, quỹ đạo 3D bắt đầu từ mặt vợt tại pose tiếp xúc; tọa độ 2D và các bước đã lưu không đổi.
 - 3D → Xem cận cảnh: xoay, chọn người chơi/kỹ thuật, phát chậm và tua động tác; không sửa chiến thuật. Chuyển động là minh họa được tạo theo keyframe, không có dữ liệu motion capture hay mô phỏng tiếp xúc vật lý.
 - clay-rig.js: mô hình khớp, pose và đồng bộ thời gian; clay-mesh.js: mesh WebGL, ánh sáng và góc cận cảnh.
+
+
+## V3.5 — Soft Clay Blender GLB
+- Mô hình nam/nữ gốc dựng bằng Blender: bề mặt bo mềm, tóc tạo hình, mắt, áo thể thao, giày có dây, bàn tay có ngón và vợt căng dây; màu áo theo từng người chơi.
+- Hai mức chi tiết cho mỗi mẫu: Court (~10 nghìn đỉnh, ~825 KB) và Studio (~30 nghìn đỉnh, ~1,9 MB). Chỉ tải Court khi mở 3D; mở **Xem cận cảnh** mới tải Studio. Có xoay và thu phóng.
+- Skeleton 16 khớp, skin weights, 10 clip keyframe (sẵn sàng, chạy và 8 kỹ thuật). Nội suy quaternion, phối hợp xoay hông, vai, cổ tay, bước chân và tiếp đất; đồng bộ theo pha cầu. Chuyển động nghệ thuật được tạo theo keyframe, không phải motion capture; không mô phỏng vật lý tiếp xúc chính xác.
+- `clay-asset.js`: đọc GLB 2.0, nội suy pose, skinning và vật liệu; `clay-mesh.js`: chiếu và dựng lưới WebGL hoặc CPU, dùng mô hình thủ tục khi không tải được GLB.
+- Tái tạo bộ asset gốc bằng Blender 4.3 và Node: `node generate-studio-poses.cjs`, sau đó `blender -b --python studio-build.py -- male court`, lặp lại với `male studio`, `female court`, `female studio`. Không cần Blender khi chạy website. Mô hình được tạo riêng cho CourtLab, không dùng asset bên thứ ba.
+- Kiểm thử: `node tests.cjs`. Các chiến thuật, tên và ảnh trước đây vẫn dùng schema cũ.

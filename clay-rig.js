@@ -49,7 +49,7 @@ const ClayRig=(()=>{
   const jump=actor&&shot==='smash'?.31*Math.sin(Math.PI*clamp((u-.08)/.43))**2:0;
   const pose=actor?strikingPose(shot,u):ready;
   const swing=actor?Math.sin(Math.PI*clamp(u/.64)):0;
-  return {facing,active,gait,travel,stepAmount,bob,jump,swing,shot,actor,receive,pose,phase:u,duration};
+  return {facing,active,gait,travel,cycle:(travel*cycles)%1,stepAmount,bob,jump,swing,shot,actor,receive,pose,phase:u,duration};
  }
  // Joint solving for fixed-length limbs: target is clamped to reach, pole sets bend plane.
  function solve(a,target,l1,l2,pole){
@@ -59,9 +59,12 @@ const ClayRig=(()=>{
  }
  function skeleton(p){
   const q=p.pose||ready,reach=q.reach||0,crouch=q.crouch||0,step=p.stepAmount||0,gait=p.gait||0,jump=p.jump||0;
-  const pelvis=[.035*reach,.80-crouch+(p.bob||0)+jump,.10*reach],torso=[pelvis[0]+q.twist*.05,pelvis[1]+.32,.065+crouch*.36];
+  const u=p.phase||0,overhead=['smash','clear','drop'].includes(p.shot),landing=p.actor&&p.shot==='smash'?Math.sin(Math.PI*clamp((u-.46)/.22))**2:0;
+  const load=p.actor?Math.sin(Math.PI*clamp(u/(contactPhase(p.shot)||.23))):0,shift=p.actor?.055*q.twist+.055*reach:0,runLean=p.active&&!p.actor?.05*Math.abs(gait):0;
+  const pelvis=[.035*reach+shift+(p.active&&!p.actor?.036*gait:0),.80-crouch+(p.bob||0)+jump-.10*landing,.10*reach-(overhead?.045*load:0)];
+  const torso=[pelvis[0]+q.twist*.08,pelvis[1]+.32-.02*landing,.065+crouch*.36+.10*reach+runLean+(overhead?.04*load:0)];
   const yaw=q.twist||0,rotate=v=>[v[0]*Math.cos(yaw)+v[2]*Math.sin(yaw),v[1],v[2]*Math.cos(yaw)-v[0]*Math.sin(yaw)];
-  const shoulder=k=>add(torso,rotate([k*.225,.15,0]));
+  const shoulder=k=>add(torso,rotate([k*.225,.15+k*q.twist*.047,0]));
   const legs=[-1,1].map(k=>{
     const hip=add(pelvis,[k*.13,0,0]),lift=Math.max(0,k*gait)*.115;
     const foot=[k*(.31+Math.max(0,reach)*.055),.12+lift+jump*.94,k*.09+k*gait*step+(k===1?reach*.65:-reach*.16)];
@@ -73,7 +76,7 @@ const ClayRig=(()=>{
     if(p.active&&!p.actor)desired[2]-=k*gait*.15;
     const arm=solve(a,desired,.303,.295,[k*.95,-.32,-.25]);return {shoulder:a,elbow:arm.joint,hand:arm.end,k};
   });
-  const neck=add(torso,[0,.25,.015]),head=add(neck,[0,.30,.008]);
+  const neck=add(torso,[q.twist*.025,.25,.015+reach*.035]),head=add(neck,[-q.twist*.014,.30,.008+reach*.035]);
   return {pelvis,torso,neck,head,legs,arms,racket:norm(q.racket),twist:yaw,jump};
  }
  // Only the rendered 3D route is offset to the actual string-bed contact;

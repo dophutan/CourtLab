@@ -154,3 +154,7 @@ body.focus-mode{overflow:hidden}.focused-board .panelhead{position:sticky;top:0;
 .rig-range{margin-top:9px}.rig-range span{display:flex;justify-content:space-between;gap:8px}.rig-range input{width:100%;accent-color:var(--accent);margin:0;min-height:24px}
 .rig-transport{display:flex;align-items:center;gap:13px;margin-top:10px}.rig-transport .rig-range{flex:1;margin-top:0}.rig-transport .btn{font-size:12px;padding:10px}
 @media(max-width:440px){.rig-dialog{padding:12px}.rig-header h2{font-size:18px}.rig-options{grid-template-columns:1fr}.rig-header p{font-size:11px}#rig-canvas{height:clamp(210px,39vh,320px)}}
+
+.rig-model-status{position:absolute;right:10px;top:10px;font-size:11px;font-weight:650;color:#e5f0df;background:#12201acc;border:1px solid #577157;border-radius:6px;padding:5px 8px;pointer-events:none}
+
+.rig-view-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}

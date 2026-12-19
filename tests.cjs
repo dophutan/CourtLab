@@ -62,3 +62,33 @@ test('3D visual racket contact offsets only the rendering route and keeps the ta
  assert.deepEqual(route,copy);
 });
 console.log(passed+' total tests passed');
+const Asset=require('./clay-asset.js'),fs=require('node:fs'),path=require('node:path');
+const readAsset=name=>{const b=fs.readFileSync(path.join(__dirname,name));return Asset.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));};
+test('four original Blender GLBs contain skin weights, 16 bones and 10 named animations',()=>{
+ for(const style of ['male','female'])for(const level of ['court','studio']){
+  const a=readAsset('softclay-'+style+'-'+level+'.glb');assert.equal(a.skinJoints.length,16);
+  assert.deepEqual(a.clipNames.slice().sort(),['block','clear','drive','drop','lift','net','ready','run','serve','smash']);assert.ok(a.count>3000&&a.count<65536);
+  assert.ok(a.positions.every(Number.isFinite)&&a.normals.every(Number.isFinite));assert.ok(a.indices.every(i=>i<a.count));
+  for(let i=0;i<a.count;i++){const x=i*4;assert.ok(Math.abs(a.weights[x]+a.weights[x+1]+a.weights[x+2]+a.weights[x+3]-1)<1e-4);}
+ }
+});
+test('Blender rest transforms agree with the GLB inverse bind matrices',()=>{
+ const a=readAsset('softclay-male-court.glb'),m=Asset.skinMatrices(a,Rig.motion(0));
+ for(const bone of m)for(let j=0;j<16;j++)assert.ok(Math.abs(bone[j]-([0,5,10,15].includes(j)?1:0))<1e-3);
+});
+test('each real GLB clip produces distinct finite skinning and returns to ready',()=>{
+ const a=readAsset('softclay-male-court.glb'),rest=Asset.skinMatrices(a,Rig.motion(0));
+ for(const shot of Object.keys(M.SHOTS)){
+  const mid=Asset.skinMatrices(a,Rig.motion(0,null,null,Rig.contactPhase(shot),shot,'0')),end=Asset.skinMatrices(a,Rig.motion(0,null,null,1,shot,'0'));
+  assert.ok(mid.some((m,i)=>m.some((v,j)=>Math.abs(v-rest[i][j])>.05)));for(const mat of mid)assert.ok(mat.every(Number.isFinite));
+  for(let i=0;i<end.length;i++)for(let j=0;j<16;j++)assert.ok(Math.abs(end[i][j]-rest[i][j])<.002);
+ }
+});
+test('GLB court and studio variants share motion and project a finite model at all camera angles',()=>{
+ for(const style of ['male','female']){
+ const low=readAsset('softclay-'+style+'-court.glb'),high=readAsset('softclay-'+style+'-studio.glb');assert.ok(high.count>low.count*2);
+ const p=Rig.motion(0,null,null,.29,'smash','0');
+ for(const yaw of [-180,-70,0,70,180]){const cam=C.camera(900,600,yaw,40),g=Asset.projectAsset(low,cam,[0,0,0],'#56adff',p);assert.ok(g.verts.every(Number.isFinite));assert.ok(g.bounds[2]>g.bounds[0]&&g.bounds[3]>g.bounds[1]);}
+ }
+});
+console.log(passed+' total tests including original GLB assets and skin animation passed');
