@@ -1,0 +1,66 @@
+'use strict';
+// Pure model and validated, versioned document format (used by browser and node tests).
+const CourtModel = (() => {
+  const colors=['#56adff','#70e0bd','#ffb965','#fa82a5'], ids=['A1','A2','B1','B2'];
+  const presets=[
+    {id:'free',name:'Tự do',desc:'Bố trí theo ý bạn',p:[[.24,.27],[.24,.73],[.76,.27],[.76,.73]]},
+    {id:'attack',name:'Tấn công trước – sau',desc:'Đội A tấn công',p:[[.39,.46],[.13,.58],[.77,.26],[.77,.74]]},
+    {id:'defense',name:'Phòng thủ song song',desc:'Đội A phòng thủ',p:[[.22,.25],[.22,.75],[.61,.47],[.88,.54]]},
+    {id:'serve',name:'Giao cầu ngắn',desc:'Vị trí giao và đỡ cầu',p:[[.335,.70],[.13,.45],[.67,.30],[.87,.56]]},
+    {id:'rotation',name:'Xoay vòng vị trí',desc:'Chuyển đổi đội hình',p:[[.33,.71],[.16,.29],[.76,.24],[.76,.76]]}
+  ];
+  const SHOTS={serve:{name:'Giao cầu',curve:.055,duration:.65},clear:{name:'Clear',curve:.17,duration:1.8},lift:{name:'Lift',curve:.14,duration:1.55},smash:{name:'Smash',curve:0,duration:.55},drop:{name:'Drop',curve:.09,duration:1.2},drive:{name:'Drive',curve:0,duration:.7},net:{name:'Net Shot',curve:.045,duration:.65},block:{name:'Block',curve:0,duration:.7}};
+  const MAX_STEPS=100, MAX_PATHS=250, clone=v=>JSON.parse(JSON.stringify(v)), clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+  const defaultNames=()=>ids.map((_,i)=>'Người chơi '+(i+1));
+  const fresh=()=>({p:clone(presets[0].p),ball:null,paths:[],formation:'free',zones:false});
+  const coord=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='number'&&Number.isFinite(x));
+  const point=v=>coord(v)?v.map(x=>clamp(x)):null;
+  const short=(s,max,fallback='')=>typeof s==='string'?s.trim().slice(0,max)||fallback:fallback;
+  const actor=v=>v!=null&&v!==''&&Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=3?String(Number(v)):'';
+  function meta(m={}){
+    const shot=Object.hasOwn(SHOTS,m.shot)?m.shot:'serve', dur=Number(m.duration);
+    return {shot,duration:clamp(Number.isFinite(dur)&&dur>0?dur:SHOTS[shot].duration,.2,10),
+      trajectory:['auto','straight','curve-up','curve-down'].includes(m.trajectory)?m.trajectory:'auto',note:short(m.note,280),
+      striker:actor(m.striker),receiver:actor(m.receiver),contact:m.contact==='player'?'player':'ball',target:m.target==='player'?'player':'ball'};
+  }
+  function board(v){
+    if(!v||!Array.isArray(v.p)||v.p.length!==4||!v.p.every(coord))throw Error('Vị trí người chơi không hợp lệ');
+    return {p:v.p.map(point),ball:point(v.ball),paths:Array.isArray(v.paths)?v.paths.slice(0,MAX_PATHS).filter(p=>p&&['arrow','shot'].includes(p.type)&&coord(p.a)&&coord(p.b)).map(p=>({type:p.type,a:point(p.a),b:point(p.b)})):[],
+      formation:presets.some(p=>p.id===v.formation)?v.formation:'free',zones:!!v.zones};
+  }
+  function normalize(v){
+    if(!v||typeof v!=='object')throw Error('Tệp chiến thuật không hợp lệ');
+    const raw=v.state||v.board; const state=board(raw);
+    if(!Array.isArray(v.steps||[])||(v.steps||[]).length>MAX_STEPS)throw Error('Chuỗi bước không hợp lệ (tối đa '+MAX_STEPS+')');
+    const steps=(v.steps||[]).map(s=>({board:board(s.board||s),...meta(s.board?s:{shot:'drive',duration:.9})}));
+    const names=(v.names||raw.names||defaultNames()); if(!Array.isArray(names))throw Error('Danh sách người chơi không hợp lệ');
+    const selectedStep=steps.length?clamp(Number.isInteger(v.selectedStep)?v.selectedStep:0,0,steps.length-1):-1;
+    return {version:3,state,steps,names:ids.map((id,i)=>short(names[i],24,id)),selectedStep,dirty:!!v.dirty,editor:meta(v.editor||steps[selectedStep]||{}),
+      mode:steps.length&&v.mode==='next'?'next':'edit',projectChanged:!!v.projectChanged,rallyTitle:short(v.rallyTitle,80,'Pha cầu tự do'),category:short(v.category,40,'Tự do'),projectId:typeof v.projectId==='string'?v.projectId.slice(0,100):null};
+  }
+  function routeFor(a,b,m){
+    if(!a||!b)return null;
+    const curve=m.trajectory==='straight'?0:m.trajectory==='curve-up'?-.18:m.trajectory==='curve-down'?.18:(SHOTS[m.shot]?.curve||0)*(a[1]+b[1]>.95?-1:1);
+    return {a:clone(a),b:clone(b),c:[(a[0]+b[0])/2,clamp((a[1]+b[1])/2+curve,.025,.975)]};
+  }
+  function endpoints(a,b,m){return {a:m.contact==='player'&&m.striker!==''?a.p[Number(m.striker)]:a.ball,
+    b:m.target==='player'&&m.receiver!==''?b.p[Number(m.receiver)]:b.ball};}
+  function shotRoute(a,b,m){const e=endpoints(a,b,m);return routeFor(e.a,e.b,m);}
+  function routePoint(r,t){return r.a.map((a,i)=>(1-t)**2*a+2*(1-t)*t*r.c[i]+t*t*r.b[i]);}
+  function times(steps){let t=0;return steps.map((s,i)=>i?(t+=s.duration):0);}
+  function interpolate(steps,t){
+    const ts=times(steps);if(!ts.length)return null;
+    t=clamp(t,0,ts.at(-1));let i=t<=.000001?0:ts.findIndex((v,j)=>j>0&&v>=t-.000001);
+    if(i<0)i=steps.length-1; const a=steps[Math.max(0,i-1)],b=steps[i],u=i===0?1:clamp((t-ts[i-1])/b.duration),ease=u*u*(3-2*u),state=clone(b.board);
+    if(i&&u<1)state.p=a.board.p.map((p,j)=>p.map((v,k)=>v+(b.board.p[j][k]-v)*ease));
+    const flight=i?shotRoute(a.board,b.board,b):null;
+    const flightT=b.shot==='smash'?u**.75:b.shot==='drop'?u*u:u;
+    if(flight)state.ball=routePoint(flight,flightT);
+    else if(i&&u<.5)state.ball=clone(a.board.ball);
+    return {i,state,flight,flightT,interpolated:i>0&&u<.999999,t};
+  }
+  function reorder(steps,from,to){if(!Number.isInteger(from)||!Number.isInteger(to)||from<=0||to<=0||from>=steps.length||to>=steps.length||from===to)return false;steps.splice(to,0,steps.splice(from,1)[0]);return true;}
+  function closest(p,players){if(!p)return '';return String(players.reduce((best,q,i)=>Math.hypot(p[0]-q[0],p[1]-q[1])<Math.hypot(p[0]-players[best][0],p[1]-players[best][1])?i:best,0));}
+  return {colors,ids,presets,SHOTS,MAX_STEPS,MAX_PATHS,clone,clamp,defaultNames,fresh,meta,board,normalize,routeFor,shotRoute,routePoint,times,interpolate,reorder,closest};
+})();
+if(typeof module!=='undefined')module.exports=CourtModel;
