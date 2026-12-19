@@ -6,7 +6,7 @@ const Court3D=(()=>{
  function camera(w,h,yaw=-18,elevation=40){
   const a=rad(yaw),e=rad(elevation),n=[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)],r=[Math.cos(a),0,-Math.sin(a)],u=[-Math.sin(a)*Math.sin(e),Math.cos(e),-Math.cos(a)*Math.sin(e)],d=21;
   const raw=v=>{const depth=d-dot(v,n);return [dot(v,r)/depth,-dot(v,u)/depth,depth];};
-  const corners=[[-7.25,0,-3.6],[-7.25,0,3.6],[7.25,0,-3.6],[7.25,0,3.6],[-6.7,2.05,-3.05],[6.7,2.05,3.05],[0,4.7,0]].map(raw);
+  const corners=[[-7.25,0,-3.6],[-7.25,0,3.6],[7.25,0,-3.6],[7.25,0,3.6],[-6.7,2.35,-3.05],[-6.7,2.35,3.05],[6.7,2.35,-3.05],[6.7,2.35,3.05],[0,4.7,0]].map(raw);
   const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
   const scale=Math.min(w*.88/(maxX-minX),h*.83/(maxY-minY)),cx=w/2-(minX+maxX)*scale/2,cy=h/2-(minY+maxY)*scale/2;
   function project(v){const p=raw(v);return [cx+p[0]*scale,cy+p[1]*scale,p[2]];}
@@ -22,7 +22,7 @@ const Court3D=(()=>{
    const settings={serve:[1.1,.85,1.2],clear:[2.5,1.05,3.2],lift:[.65,1.1,3.5],smash:[2.9,.55,.12],drop:[2.5,.65,.55],drive:[1.3,1.2,.16],net:[.65,.55,.95],block:[1.3,.65,.65]};
    const [a,b,arc]=settings[shot]||settings.drive;return a*(1-t)+b*t+4*arc*t*(1-t);
  }
- function draw(c,w,h,s,palette,labels,{yaw=-18,elevation=40,route=null,shot='drive',preview=null,ballHeight=0,labelsOnCanvas=false}={}){
+ function draw(c,w,h,s,palette,labels,{yaw=-18,elevation=40,route=null,shot='drive',preview=null,ballHeight=0,labelsOnCanvas=false,avatars=[],poses=[]}={}){
   const cam=camera(w,h,yaw,elevation),P=cam.project,V=(x,z,y=0)=>P(world([x,z],y)),lw=Math.max(1,w/600);
   const polygon=(pts,fill,stroke=null,width=1)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}};
   const line=(pts,color,width=1,dash=[])=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.setLineDash(dash);c.stroke();c.setLineDash([]);};
@@ -40,14 +40,8 @@ const Court3D=(()=>{
   function arrow(pts,col,dash){line(pts,col,2.4*lw,dash);const b=pts.at(-1),a=pts.at(-2),angle=Math.atan2(b[1]-a[1],b[0]-a[0]),size=8*lw;polygon([b,[b[0]-size*Math.cos(angle-.5),b[1]-size*Math.sin(angle-.5)],[b[0]-size*Math.cos(angle+.5),b[1]-size*Math.sin(angle+.5)]],col);}
   for(const path of [...s.paths,...(preview?[preview]:[])])arrow([V(...path.a,.025),V(...path.b,.025)],path.type==='shot'?'#ffe58a':'#f0fff7',path.type==='shot'?[6*lw,4*lw]:[]);
   function player(p,i){
-   const base=V(...p),head=V(...p,1.83),shoulder=V(...p,1.37),hip=V(...p,.78),size=Math.max(3,Math.abs(base[1]-head[1])*.13);
-   const left=V(p[0],p[1]-.035,.03),right=V(p[0],p[1]+.035,.03);
-   c.fillStyle='rgba(0,0,0,.30)';c.beginPath();c.ellipse(base[0],base[1],size*1.65,size*.58,0,0,Math.PI*2);c.fill();
-   line([left,hip,right],'#182827',size*.75);line([hip,shoulder],palette[i],size*1.75);
-   const hand=V(p[0]+(i<2?.037:-.037),p[1]+.045,1.16);line([shoulder,hand],palette[i],size*.78);
-   const racket=V(p[0]+(i<2?.066:-.066),p[1]+.065,1.47);line([hand,racket],'#dce9d6',Math.max(1,size*.2));c.beginPath();c.ellipse(racket[0],racket[1],size*.62,size*.94,-.35,0,2*Math.PI);c.strokeStyle='#f0f7e3';c.lineWidth=Math.max(1,size*.18);c.stroke();
-   c.beginPath();c.arc(head[0],head[1],size*.75,0,Math.PI*2);c.fillStyle=palette[i];c.fill();c.strokeStyle='#e6f3e6';c.lineWidth=lw;c.stroke();
-   if(labelsOnCanvas){c.beginPath();c.arc(base[0],base[1],size*1.45,0,Math.PI*2);c.fillStyle=palette[i];c.fill();c.strokeStyle=white;c.stroke();c.fillStyle='#152220';c.font='bold '+Math.max(9,size*1.1)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(labels[i],base[0],base[1]);}
+   ClayPlayer.draw(c,cam,world(p),palette[i],i,avatars[i]|| (i%2?'female':'male'),poses[i]||ClayPlayer.motion(i));
+   if(labelsOnCanvas){const base=V(...p),size=Math.max(5,w*.012);c.beginPath();c.arc(base[0],base[1],size,0,Math.PI*2);c.fillStyle=palette[i];c.fill();c.strokeStyle=white;c.stroke();c.fillStyle='#152220';c.font='bold '+Math.max(9,size*.9)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(labels[i],base[0],base[1]);}
   }
   const order=s.p.map((p,i)=>({p,i,d:V(...p)[2]})).sort((a,b)=>b.d-a.d),netDepth=V(.5,.5)[2];
   order.filter(v=>v.d>=netDepth).forEach(v=>player(v.p,v.i));

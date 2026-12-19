@@ -136,3 +136,7 @@ body.focus-mode{overflow:hidden}.focused-board .panelhead{position:sticky;top:0;
  .focused-board.vertical-view .focus-tools .smallbtn{min-height:30px;padding:4px 6px}
  .focused-board.vertical-view .court.vertical-court{width:min(100%,300px,max(145px,calc((100dvh - 355px)*.4552)))}
 }
+/* Per-player Soft Clay model selection, independent of name and uploaded portrait. */
+.avatar-select{width:100%;min-width:0;background:#1c2925;color:#c8d9cc;border:1px solid #3b4b42;border-radius:5px;padding:4px 5px;font-size:11px;font-weight:600}
+.avatar-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){.avatar-select{font-size:13px;min-height:31px}}
