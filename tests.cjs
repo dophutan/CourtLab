@@ -26,3 +26,39 @@ test('clay avatar choice is editable, serialized and backward compatible',()=>{a
 test('clay motion follows travel direction and returns to neutral at endpoints',()=>{const m=Clay.motion(0,[.3,.3],[.3,.8],.35);assert.ok(m.active&&m.facing[2]>.99);assert.ok(Number.isFinite(m.gait));assert.equal(Clay.motion(0,[.3,.3],[.3,.8],1).active,false);});
 test('only a smash striker jumps and swings; no residual jump at shot end',()=>{const a=Clay.motion(0,[.3,.3],[.3,.3],.23,'smash','0'),b=Clay.motion(1,[.3,.3],[.3,.3],.23,'smash','0');assert.ok(a.jump>.2&&a.swing>.2);assert.equal(b.jump,0);assert.equal(b.swing,0);assert.ok(Math.abs(Clay.motion(0,[.3,.3],[.3,.3],1,'smash','0').jump)<1e-8);});
 console.log(passed+' total tests including clay character settings and animation passed');
+const Rig=require('./clay-rig.js');
+test('each of eight shot styles has a different key contact or follow-through posture',()=>{
+ const poses=Object.keys(M.SHOTS).map(shot=>Rig.motion(0,[.3,.4],[.3,.4],Rig.contactPhase(shot),shot,'0').pose);
+ assert.equal(new Set(poses.map(p=>JSON.stringify(p))).size,8);
+});
+test('fixed-length limb joints stay valid through shot and movement cycles',()=>{
+ for(const shot of Object.keys(M.SHOTS))for(let j=0;j<=20;j++)for(const i of [0,1]){
+  const p=Rig.motion(i,[.25,.25],[.42,.65],j/20,shot,'0',1,null,'1'),s=Rig.skeleton(p);
+  for(const l of s.legs){assert.ok(Math.abs(Rig.len(Rig.sub(l.hip,l.knee))-.385)<1e-6);assert.ok(Math.abs(Rig.len(Rig.sub(l.knee,l.ankle))-.37)<1e-6);}
+  for(const a of s.arms){assert.ok(Math.abs(Rig.len(Rig.sub(a.shoulder,a.elbow))-.303)<1e-6);assert.ok(Math.abs(Rig.len(Rig.sub(a.elbow,a.hand))-.295)<1e-6);}
+  assert.ok(s.racket.every(Number.isFinite));
+ }
+});
+test('preparation holds the selected striker and shuttle until contact; preserves endpoints',()=>{
+ const a={...first},b={...second,striker:'0',contact:'player',shot:'smash',duration:1,board:{...second.board,p:[[.46,.28],...second.board.p.slice(1)]}};
+ const prep=M.interpolate([a,b],.12),contact=M.interpolate([a,b],Rig.contactPhase('smash')),end=M.interpolate([a,b],1);
+ assert.equal(prep.flightT,0);assert.equal(contact.flightT,0);assert.deepEqual(prep.state.p[0],a.board.p[0]);assert.deepEqual(end.state.p,b.board.p);assert.equal(end.flightT,1);
+});
+test('smash is a bounded jump, clear/drop remain grounded, actors return to ready',()=>{
+ const p=Rig.motion(0,null,null,.29,'smash','0');assert.ok(p.jump>.2);
+ for(const shot of ['clear','drop','net','serve','drive','block','lift'])assert.equal(Rig.motion(0,null,null,.29,shot,'0').jump,0);
+ for(const shot of Object.keys(M.SHOTS)){const p=Rig.motion(0,null,null,1,shot,'0');assert.ok(p.jump<1e-9);assert.deepEqual(p.pose.hand,Rig.ready.hand);}
+});
+global.ClayRig=Rig;const Mesh=require('./clay-mesh.js');
+test('original clay meshes have finite, indexed geometry at every tested camera/pose',()=>{
+ for(const style of ['male','female'])for(const shot of ['smash','net','drive']){
+  const p=Rig.motion(0,null,null,Rig.contactPhase(shot),shot,'0'),m=Mesh.build(Mesh.closeCamera(550,400,25),[0,0,0],'#56adff',0,style,p,true);
+  assert.ok(m.verts.length>1000&&m.verts.length/9<65536);assert.ok(m.verts.every(Number.isFinite));assert.ok(m.indices.every(v=>v>=0&&v<m.verts.length/9));assert.ok(m.bounds.every(Number.isFinite));
+ }
+});
+console.log(passed+' total tests including articulated meshes, shot timing, and transitions passed');
+test('3D visual racket contact offsets only the rendering route and keeps the tactical endpoint',()=>{
+ const route={a:[.22,.4],b:[.82,.62],c:[.52,.5]},copy=M.clone(route);for(const shot of Object.keys(M.SHOTS)){const path=Rig.visualRoute(route,shot,0);assert.notDeepEqual(path.a,route.a);assert.deepEqual(path.b,route.b);assert.ok(path.startHeight>.3&&path.startHeight<3.2);assert.equal(C.height(shot,0,path.startHeight),path.startHeight);}
+ assert.deepEqual(route,copy);
+});
+console.log(passed+' total tests passed');

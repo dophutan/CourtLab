@@ -1,4 +1,4 @@
-# CourtLab V3.3 — Badminton tactics board
+# CourtLab V3.4 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -34,3 +34,9 @@ Bản lưu V1/V2 được sao chép sang thư viện V3 khi mở lần đầu, k
 - Mỗi người chọn mẫu nam/nữ độc lập với tên và ảnh; lựa chọn lưu cùng chiến thuật, tương thích bản lưu V3.2.
 - Khi phát hoặc tua pha cầu, mô hình hướng theo hướng di chuyển, minh họa bước chạy, vung vợt, bật nhảy khi Smash của người đánh. Đây là hoạt ảnh minh họa chiến thuật, không phải motion capture hay mô phỏng vật lý.
 - Các mô hình được dựng thủ tục trên canvas, không phụ thuộc thư viện 3D hay tải texture bên ngoài; chi tiết được tối giản để giữ khả năng thao tác.
+
+## V3.4 — Soft Clay Studio
+- Mesh 3D gốc có bề mặt cong, lưới tam giác, normal mượt và chiếu sáng WebGL; vợt có mặt dây, tóc vuốt mềm, áo thể thao có đường viền, mắt và giày. Có bộ dựng mesh CPU dùng z-buffer cho trình duyệt không hỗ trợ WebGL; Canvas V3.3 là chế độ tương thích cuối cùng.
+- Khớp tay/chân giải động học ngược hai đoạn với độ dài cố định. Tư thế sẵn sàng, cú đánh và bước chân khác nhau theo 8 kỹ thuật; chuẩn bị, chạm cầu, theo đà và hồi vị. Đường cầu giữ tại điểm xuất phát trong lúc chuẩn bị nếu đã chọn người đánh. Khi điểm chạm là Người đánh, quỹ đạo 3D bắt đầu từ mặt vợt tại pose tiếp xúc; tọa độ 2D và các bước đã lưu không đổi.
+- 3D → Xem cận cảnh: xoay, chọn người chơi/kỹ thuật, phát chậm và tua động tác; không sửa chiến thuật. Chuyển động là minh họa được tạo theo keyframe, không có dữ liệu motion capture hay mô phỏng tiếp xúc vật lý.
+- clay-rig.js: mô hình khớp, pose và đồng bộ thời gian; clay-mesh.js: mesh WebGL, ánh sáng và góc cận cảnh.

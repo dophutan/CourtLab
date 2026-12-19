@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101617">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3.3">
+<link rel="stylesheet" href="style.css?v=3.4">
 </head>
 <body>
 <a class="skip-link" href="#board">Đến bảng chiến thuật</a>
@@ -41,7 +41,7 @@
       <div class="focus-tools" hidden><button class="smallbtn" data-tool="move">Di chuyển</button><button class="smallbtn" data-tool="arrow">Hướng chạy</button><button class="smallbtn" data-tool="shot">Đường cầu</button><button class="smallbtn" data-tool="erase">Xóa nét</button><button class="smallbtn" id="focus-ball">Quả cầu</button><button class="smallbtn" id="focus-undo">Hoàn tác</button><button class="smallbtn" id="focus-redo">Làm lại</button></div>
       <div class="court-stage">
         <div class="orientation-controls" id="orientation-controls" role="group" aria-label="Hướng sân 2D"><span>Hướng sân</span><div class="view-switch"><button class="smallbtn" id="court-horizontal" aria-pressed="true"><span aria-hidden="true">▭</span> Ngang</button><button class="smallbtn" id="court-vertical" aria-pressed="false"><span aria-hidden="true">▯</span> Dọc</button></div></div>
-        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
+        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button><button class="smallbtn" id="rig-open">Xem cận cảnh</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
         <div class="court" id="court">
           <canvas id="court-canvas" tabindex="0" aria-label="Sân cầu lông. Khi chọn công cụ vẽ, dùng phím mũi tên và Space để chọn điểm."></canvas><span id="keyboard-cursor" aria-hidden="true" hidden>+</span>
           <button class="marker p-0" data-player="0" aria-label="Di chuyển người chơi A1" title="A1: kéo thả hoặc phím mũi tên"><span class="marker-id">A1</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 1</span></button>
@@ -90,7 +90,7 @@
   <section class="rally-library" id="rallies">
     <div class="library-head"><div><h2>Thư viện pha cầu</h2><p>Chọn tình huống minh họa để mở, phát lại và chỉnh sửa trực tiếp.</p></div></div>
     <div id="rally-cards" class="rally-cards"></div>
-    <p class="simulation-note">Quỹ đạo 2D và độ cao cầu trong 3D chỉ mang tính minh họa, không phải mô phỏng vật lý thực.</p>
+    <p class="simulation-note">Động tác và quỹ đạo cầu mang tính minh họa chiến thuật; không phải dữ liệu motion capture hay mô phỏng vật lý thực.</p>
   </section>
   <section id="my-tactics" class="rally-library">
       <div class="library-head"><div><h2>Chiến thuật của tôi</h2><p>Lưu trên trình duyệt này. Xuất JSON để sao lưu hoặc chuyển thiết bị.</p></div><button class="smallbtn" id="load">Mở thư viện</button></div>
@@ -100,12 +100,22 @@
 </main>
 <footer><span>CourtLab</span><span>Bảng chiến thuật cầu lông</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="model.js?v=3.3"></script>
-<script src="court.js?v=3.3"></script>
-<script src="clay-player.js?v=3.3"></script>
-<script src="court3d.js?v=3.3"></script>
-<script src="samples.js?v=3.3"></script>
-<script src="storage.js?v=3.3"></script>
-<script src="app.js?v=3.3"></script>
+<dialog id="rig-dialog" class="rig-dialog" aria-labelledby="rig-title">
+ <div class="rig-header"><div><h2 id="rig-title">Nhân vật Soft Clay</h2><p>Quan sát tư thế và kỹ thuật đánh cầu ở góc gần.</p></div><button class="smallbtn" id="rig-close" aria-label="Đóng xem cận cảnh">✕</button></div>
+ <div class="rig-preview"><canvas id="rig-canvas" aria-label="Nhân vật 3D và động tác đánh cầu"></canvas><span id="rig-stage" class="rig-stage">Tư thế sẵn sàng</span></div>
+ <p id="rig-fallback" class="simulation-note" hidden>Không thể dựng mesh mới trên thiết bị này; đang sử dụng nhân vật phiên bản tương thích.</p>
+ <div class="rig-options"><label><span>Người chơi</span><select id="rig-player"></select></label><label><span>Kỹ thuật</span><select id="rig-shot"><option value="smash">Smash / Đập cầu</option><option value="clear">Clear / Phông cầu</option><option value="drop">Drop / Bỏ nhỏ</option><option value="drive">Drive / Tạt cầu</option><option value="net">Net Shot / Gài lưới</option><option value="lift">Lift / Nâng cầu</option><option value="serve">Giao cầu</option><option value="block">Block / Chặn cầu</option></select></label></div>
+ <label class="rig-range"><span>Góc nhìn</span><input id="rig-angle" type="range" min="-180" max="180" value="12" step="1" aria-label="Xoay nhân vật"></label>
+ <div class="rig-transport"><button class="btn primary" id="rig-play" aria-pressed="false">▶ Phát động tác</button><label class="rig-range"><span>Tiến độ <output id="rig-time">0%</output></span><input id="rig-scrub" aria-label="Tua động tác" type="range" min="0" max="1" step=".01" value="0"></label></div>
+</dialog>
+<script src="clay-rig.js?v=3.4"></script>
+<script src="model.js?v=3.4"></script>
+<script src="court.js?v=3.4"></script>
+<script src="clay-player.js?v=3.4"></script>
+<script src="clay-mesh.js?v=3.4"></script>
+<script src="court3d.js?v=3.4"></script>
+<script src="samples.js?v=3.4"></script>
+<script src="storage.js?v=3.4"></script>
+<script src="app.js?v=3.4"></script>
 </body>
 </html>

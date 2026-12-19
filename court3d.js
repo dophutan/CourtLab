@@ -15,12 +15,12 @@ const Court3D=(()=>{
    const t=-eye[1]/ray[1];if(!Number.isFinite(t)||t<0)return null;
    return [(eye[0]+t*ray[0])/13.4+.5,(eye[2]+t*ray[2])/6.1+.5];
   }
-  return {project,ground};
+  return {project,ground,eyeDirection:n};
  }
  // Illustrative heights in metres, not a physics simulation.
- function height(shot,t){
+ function height(shot,t,startHeight=null){
    const settings={serve:[1.1,.85,1.2],clear:[2.5,1.05,3.2],lift:[.65,1.1,3.5],smash:[2.9,.55,.12],drop:[2.5,.65,.55],drive:[1.3,1.2,.16],net:[.65,.55,.95],block:[1.3,.65,.65]};
-   const [a,b,arc]=settings[shot]||settings.drive;return a*(1-t)+b*t+4*arc*t*(1-t);
+   const [a,b,arc]=settings[shot]||settings.drive;return (startHeight??a)*(1-t)+b*t+4*arc*t*(1-t);
  }
  function draw(c,w,h,s,palette,labels,{yaw=-18,elevation=40,route=null,shot='drive',preview=null,ballHeight=0,labelsOnCanvas=false,avatars=[],poses=[]}={}){
   const cam=camera(w,h,yaw,elevation),P=cam.project,V=(x,z,y=0)=>P(world([x,z],y)),lw=Math.max(1,w/600);
@@ -40,7 +40,8 @@ const Court3D=(()=>{
   function arrow(pts,col,dash){line(pts,col,2.4*lw,dash);const b=pts.at(-1),a=pts.at(-2),angle=Math.atan2(b[1]-a[1],b[0]-a[0]),size=8*lw;polygon([b,[b[0]-size*Math.cos(angle-.5),b[1]-size*Math.sin(angle-.5)],[b[0]-size*Math.cos(angle+.5),b[1]-size*Math.sin(angle+.5)]],col);}
   for(const path of [...s.paths,...(preview?[preview]:[])])arrow([V(...path.a,.025),V(...path.b,.025)],path.type==='shot'?'#ffe58a':'#f0fff7',path.type==='shot'?[6*lw,4*lw]:[]);
   function player(p,i){
-   ClayPlayer.draw(c,cam,world(p),palette[i],i,avatars[i]|| (i%2?'female':'male'),poses[i]||ClayPlayer.motion(i));
+   const pose=poses[i]||ClayRig.motion(i),style=avatars[i]||(i%2?'female':'male');
+   if(!ClayMesh.render(c,cam,world(p),palette[i],i,style,pose))ClayPlayer.draw(c,cam,world(p),palette[i],i,style,pose);
    if(labelsOnCanvas){const base=V(...p),size=Math.max(5,w*.012);c.beginPath();c.arc(base[0],base[1],size,0,Math.PI*2);c.fillStyle=palette[i];c.fill();c.strokeStyle=white;c.stroke();c.fillStyle='#152220';c.font='bold '+Math.max(9,size*.9)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(labels[i],base[0],base[1]);}
   }
   const order=s.p.map((p,i)=>({p,i,d:V(...p)[2]})).sort((a,b)=>b.d-a.d),netDepth=V(.5,.5)[2];
@@ -51,7 +52,7 @@ const Court3D=(()=>{
   line([V(.5,0,top(0)),V(.5,.5,top(.5)),V(.5,1,top(1))],'#f0f8e8',2.6*lw);
   for(const z of [0,1])line([V(.5,z,0),V(.5,z,1.56)],'#9fbdb5',4*lw);
   order.filter(v=>v.d<netDepth).forEach(v=>player(v.p,v.i));
-  if(route){const pts=Array.from({length:33},(_,i)=>{const t=i/32,p=route.a.map((a,j)=>(1-t)**2*a+2*(1-t)*t*route.c[j]+t*t*route.b[j]);return V(...p,height(shot,t));});arrow(pts,'#ffe78e',[5*lw,4*lw]);line([V(...route.a),pts[0]],'#ffe78e77',lw,[3*lw,3*lw]);line([V(...route.b),pts.at(-1)],'#ffe78e77',lw,[3*lw,3*lw]);}
+  if(route){const pts=Array.from({length:33},(_,i)=>{const t=i/32,p=route.a.map((a,j)=>(1-t)**2*a+2*(1-t)*t*route.c[j]+t*t*route.b[j]);return V(...p,height(shot,t,route.startHeight));});arrow(pts,'#ffe78e',[5*lw,4*lw]);line([V(...route.a),pts[0]],'#ffe78e77',lw,[3*lw,3*lw]);line([V(...route.b),pts.at(-1)],'#ffe78e77',lw,[3*lw,3*lw]);}
   if(s.ball){const g=V(...s.ball),b=V(...s.ball,ballHeight);if(ballHeight>0)line([g,b],'#f9efaa80',lw,[3*lw,3*lw]);if(labelsOnCanvas){c.beginPath();c.arc(b[0],b[1],Math.max(4,5*lw),0,Math.PI*2);c.fillStyle='#fff2b8';c.fill();}}
   return cam;
  }

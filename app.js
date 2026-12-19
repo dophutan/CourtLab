@@ -7,7 +7,6 @@ let history=[],future=[],playing=false,playToken=0,playTime=0,flight=null,isInte
 let keyboardPoint=[.5,.5],keyboardStart=null,focusMode=false;
 let view3D=false,yaw=-18,elevation=40,projection=null,flightT=0,photoTarget=-1,photoEpoch=0;
 const displayedOrientation=()=>view3D?'horizontal':orientation;
-const ballHeight=()=>view3D&&isInterpolated&&flight?Court3D.height(editor.shot,flightT):0;
 function projectPosition(p,h=0){if(!view3D||!projection)return orient(p,displayedOrientation());const a=projection.project(Court3D.world(p,h));return [a[0]/canvas.width,a[1]/canvas.height];}
 function place(el,p,h=0){const v=projectPosition(p,h);el.style.left=v[0]*100+'%';el.style.top=v[1]*100+'%';if(el.classList.contains('marker')){el.classList.toggle('name-up',v[1]>.83);el.classList.toggle('name-left',v[0]>.83);el.classList.toggle('name-right',v[0]<.17);}}
 function syncOrientation(){const vertical=!view3D&&orientation==='vertical';court.classList.toggle('vertical-court',vertical);$('.court-stage').classList.toggle('vertical-stage',vertical);$('.boardpanel').classList.toggle('vertical-view',vertical);$('#orientation-controls').hidden=view3D;$('#court-horizontal').setAttribute('aria-pressed',String(orientation==='horizontal'));$('#court-vertical').setAttribute('aria-pressed',String(orientation==='vertical'));$('#court-team-a').textContent=vertical?'ĐỘI A · TRÊN':'ĐỘI A';$('#court-team-b').textContent=vertical?'ĐỘI B · DƯỚI':'ĐỘI B';}
@@ -16,6 +15,31 @@ $('#court-horizontal').onclick=()=>setOrientation('horizontal');$('#court-vertic
 function setView3D(on){if(gesture)return;view3D=on;court.classList.toggle('perspective',on);$('#view-2d').setAttribute('aria-pressed',String(!on));$('#view-3d').setAttribute('aria-pressed',String(on));$('#camera-controls').hidden=!on;syncOrientation();render();}
 $('#view-2d').onclick=()=>setView3D(false);$('#view-3d').onclick=()=>setView3D(true);
 function updateCamera(){yaw=Number($('#camera-yaw').value);elevation=Number($('#camera-pitch').value);$('#yaw-value').textContent=yaw+'°';$('#pitch-value').textContent=elevation+'°';render(true);}
+// Close-up viewer demonstrates the exact same mesh and motion used on the board.
+const rigDialog=$('#rig-dialog'),rigCanvas=$('#rig-canvas'),rigCtx=rigCanvas.getContext('2d');
+let rigFrame=0,rigPlaying=false,rigStart=0,rigValue=0,rigReady=true;
+function drawRigPreview(){
+ const r=rigCanvas.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+ if(r.width<1||r.height<1)return;
+ const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(rigCanvas.width!==w||rigCanvas.height!==h){rigCanvas.width=w;rigCanvas.height=h;}
+ const i=Number($('#rig-player').value)||0,shot=$('#rig-shot').value,c=ClayRig.contactPhase(shot);
+ const p=rigReady?ClayRig.motion(i):ClayRig.motion(i,[.3,.5],[.3,.5],rigValue,shot,String(i),1,null);
+ const hasMesh=ClayMesh.preview(rigCtx,w,h,colors[i],i,avatars[i],p,Number($('#rig-angle').value));
+ $('#rig-stage').textContent=rigReady?'Tư thế sẵn sàng':rigValue<c*.55?'Chuẩn bị':rigValue<c-.035?'Lấy đà':rigValue<=c+.055?'Tiếp xúc cầu':rigValue<c+.22?'Theo đà':'Thu vợt & hồi vị';
+ $('#rig-fallback').hidden=hasMesh;$('#rig-scrub').value=rigValue;$('#rig-time').textContent=Math.round(rigValue*100)+'%';
+}
+function stopRig(){rigPlaying=false;cancelAnimationFrame(rigFrame);$('#rig-play').textContent='▶ Phát động tác';$('#rig-play').setAttribute('aria-pressed','false');}
+function playRig(){
+ if(rigPlaying){stopRig();return;}rigReady=false;rigPlaying=true;$('#rig-play').textContent='Ⅱ Tạm dừng';$('#rig-play').setAttribute('aria-pressed','true');if(rigValue>=.99)rigValue=0;
+ rigStart=performance.now()-rigValue*2600;
+ const tick=now=>{if(!rigPlaying||!rigDialog.open)return;rigValue=Math.min(1,(now-rigStart)/2600);drawRigPreview();if(rigValue<1)rigFrame=requestAnimationFrame(tick);else stopRig();};rigFrame=requestAnimationFrame(tick);
+}
+$('#rig-open').onclick=()=>{stopRig();rigReady=true;rigValue=0;$('#rig-player').replaceChildren(...names.map((name,i)=>new Option(ids[i]+' · '+name,i)));rigDialog.showModal();requestAnimationFrame(drawRigPreview);};
+$('#rig-close').onclick=()=>rigDialog.close();rigDialog.addEventListener('close',stopRig);
+$('#rig-player').onchange=()=>{stopRig();rigReady=true;rigValue=0;drawRigPreview();};
+$('#rig-shot').onchange=()=>{stopRig();rigReady=false;rigValue=0;drawRigPreview();};
+$('#rig-angle').oninput=drawRigPreview;$('#rig-scrub').oninput=()=>{stopRig();rigReady=false;rigValue=Number($('#rig-scrub').value);drawRigPreview();};$('#rig-play').onclick=playRig;
+new ResizeObserver(()=>{if(rigDialog.open)drawRigPreview();}).observe(rigCanvas);
 $('#camera-yaw').oninput=updateCamera;$('#camera-pitch').oninput=updateCamera;$('#camera-reset').onclick=()=>{$('#camera-yaw').value=-18;$('#camera-pitch').value=40;updateCamera();};
 const times=()=>stepTimes(steps),totalTime=()=>times().at(-1)||0;
 function notify(msg){const t=$('#toast');t.textContent=msg;t.classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('visible'),3000);}
@@ -46,18 +70,25 @@ function setTool(next){
 }
 function anchor(){return mode==='next'?steps[selectedStep]?.board:selectedStep>0?steps[selectedStep-1]?.board:null;}
 function currentRoute(){if(flight&&(playing||isInterpolated))return flight;const a=anchor();return a?shotRoute(a,state,editor):null;}
+function visualScene(){
+ const route=currentRoute();
+ if(!view3D)return {scene:state,route,bh:0};
+ const visual=route&&editor.contact==='player'&&editor.striker!==''?ClayRig.visualRoute(route,editor.shot,Number(editor.striker),editor.duration):route;
+ const flying=isInterpolated&&flight&&visual;
+ return {scene:flying?{...state,ball:CourtModel.routePoint(visual,flightT)}:state,route:visual,bh:flying?Court3D.height(editor.shot,flightT,visual.startHeight):0};
+}
 function alignTarget(){if(editor.target==='player'&&editor.receiver!=='')state.ball=clone(state.p[Number(editor.receiver)]);}
 function playerPoses(){
  const step=steps[selectedStep],prev=steps[selectedStep-1];
- if(!isInterpolated||!step||!prev)return avatars.map((_,i)=>ClayPlayer.motion(i));
+ if(!isInterpolated||!step||!prev)return avatars.map((_,i)=>ClayRig.motion(i));
  const u=clamp((playTime-times()[selectedStep-1])/step.duration),r=flight||shotRoute(prev.board,step.board,step);
- return avatars.map((_,i)=>ClayPlayer.motion(i,prev.board.p[i],step.board.p[i],u,step.shot,step.striker,step.duration,r));
+ return avatars.map((_,i)=>ClayRig.motion(i,prev.board.p[i],step.board.p[i],u,step.shot,step.striker,step.duration,r,step.receiver));
 }
 function render(fast=false){
- const r=court.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
- if(w>0&&h>0){if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}if(view3D){projection=Court3D.draw(ctx,w,h,state,colors,ids,{yaw,elevation,route:showFlight?currentRoute():null,shot:editor.shot,preview:draft,ballHeight:ballHeight(),avatars,poses:playerPoses()});}else{projection=null;drawCourt2D(ctx,w,h,state,orientation,draft,showFlight?currentRoute():null);}}
+ const r=court.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr),visual=visualScene();
+ if(w>0&&h>0){if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}if(view3D){projection=Court3D.draw(ctx,w,h,visual.scene,colors,ids,{yaw,elevation,route:showFlight?visual.route:null,shot:editor.shot,preview:draft,ballHeight:visual.bh,avatars,poses:playerPoses()});}else{projection=null;drawCourt2D(ctx,w,h,state,orientation,draft,showFlight?currentRoute():null);}}
  markers.forEach((m,i)=>{place(m,state.p[i]);if(!fast){m.setAttribute('aria-label',ids[i]+' '+names[i]+', kéo thả hoặc dùng phím mũi tên');m.title=ids[i]+' · '+names[i];m.querySelector('.marker-name').textContent=names[i];setPortrait(m.querySelector('.marker-photo'),photos[i]);}});
- shuttle.hidden=!state.ball;if(state.ball)place(shuttle,state.ball,ballHeight());if(!$('#keyboard-cursor').hidden)place($('#keyboard-cursor'),keyboardPoint);
+ shuttle.hidden=!visual.scene.ball;if(visual.scene.ball)place(shuttle,visual.scene.ball,visual.bh);if(!$('#keyboard-cursor').hidden)place($('#keyboard-cursor'),keyboardPoint);
  if(fast)return;
  $('#ball-toggle').setAttribute('aria-pressed',String(!!state.ball));$('#zones').setAttribute('aria-pressed',String(state.zones));
  $$('.preset').forEach(b=>{const active=b.dataset.preset===state.formation;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
@@ -299,7 +330,7 @@ $('#search-tactics').oninput=renderLibrary;$('#filter-tactics').onchange=renderL
 function download(url,filename){const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();}
 function downloadJSON(doc){const data=normalize(doc);const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));download(url,'CourtLab-chien-thuat.json');setTimeout(()=>URL.revokeObjectURL(url),3000);notify('Đã tạo tệp JSON');}
 $('#export-json').onclick=()=>{try{downloadJSON(currentProject());}catch{notify('Không thể xuất dữ liệu');}$('.export-menu').open=false;};
-$('#export').onclick=async()=>{const s=clone(state),n=clone(names),p=clone(photos),vertical=!view3D&&orientation==='vertical',is3D=view3D,rot=orientation,y=yaw,e=elevation,route=showFlight?currentRoute():null,shot=editor.shot,bh=ballHeight(),a=clone(avatars),poses=playerPoses();$('.export-menu').open=false;try{const images=await Promise.all(p.map(v=>v?loadImage(v).catch(()=>null):null)),c=document.createElement('canvas');c.width=vertical?610:1340;c.height=is3D?900:vertical?1340:610;const ctx=c.getContext('2d');let project;if(is3D){const cam=Court3D.draw(ctx,c.width,c.height,s,colors,ids,{yaw:y,elevation:e,route,shot,ballHeight:bh,avatars:a,poses});project=(p,h)=>cam.project(Court3D.world(p,h));}else{drawCourt2D(ctx,c.width,c.height,s,rot,null,route);project=p=>orient(p,rot).map((v,i)=>v*(i?c.height:c.width));}drawPlayerOverlay(ctx,c.width,c.height,s,n,images,project,bh);c.toBlob(blob=>{if(!blob){notify('Không thể xuất ảnh');return;}const url=URL.createObjectURL(blob);download(url,'CourtLab-chien-thuat.png');setTimeout(()=>URL.revokeObjectURL(url),3000);notify('Đã tạo ảnh chiến thuật');},'image/png');}catch{notify('Không thể xuất ảnh');}};
+$('#export').onclick=async()=>{const visual=visualScene(),s=clone(visual.scene),n=clone(names),p=clone(photos),vertical=!view3D&&orientation==='vertical',is3D=view3D,rot=orientation,y=yaw,e=elevation,route=showFlight?visual.route:null,shot=editor.shot,bh=visual.bh,a=clone(avatars),poses=playerPoses();$('.export-menu').open=false;try{const images=await Promise.all(p.map(v=>v?loadImage(v).catch(()=>null):null)),c=document.createElement('canvas');c.width=vertical?610:1340;c.height=is3D?900:vertical?1340:610;const ctx=c.getContext('2d');let project;if(is3D){const cam=Court3D.draw(ctx,c.width,c.height,s,colors,ids,{yaw:y,elevation:e,route,shot,ballHeight:bh,avatars:a,poses});project=(p,h)=>cam.project(Court3D.world(p,h));}else{drawCourt2D(ctx,c.width,c.height,s,rot,null,route);project=p=>orient(p,rot).map((v,i)=>v*(i?c.height:c.width));}drawPlayerOverlay(ctx,c.width,c.height,s,n,images,project,bh);c.toBlob(blob=>{if(!blob){notify('Không thể xuất ảnh');return;}const url=URL.createObjectURL(blob);download(url,'CourtLab-chien-thuat.png');setTimeout(()=>URL.revokeObjectURL(url),3000);notify('Đã tạo ảnh chiến thuật');},'image/png');}catch{notify('Không thể xuất ảnh');}};
 $('#import-json').onclick=()=>{$('#import-file').click();$('.export-menu').open=false;};
 $('#import-file').onchange=async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(!file)return;try{if(file.size>5*1024*1024)throw Error('Tệp lớn hơn 5 MB');const raw=JSON.parse(await file.text()),doc=normalize(raw);if(!allowReplace())return;restore({...doc,projectId:null,projectChanged:true});notify('Đã nhập chiến thuật. Nhấn Lưu để thêm vào thư viện.');scrollBoard();}catch(err){notify('Không thể nhập JSON: '+(err.message||'tệp không hợp lệ'));}};
 function setFocus(on){

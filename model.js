@@ -60,7 +60,10 @@ const CourtModel = (() => {
     if(i<0)i=steps.length-1; const a=steps[Math.max(0,i-1)],b=steps[i],u=i===0?1:clamp((t-ts[i-1])/b.duration),ease=u*u*(3-2*u),state=clone(b.board);
     if(i&&u<1)state.p=a.board.p.map((p,j)=>p.map((v,k)=>v+(b.board.p[j][k]-v)*ease));
     const flight=i?shotRoute(a.board,b.board,b):null;
-    const flightT=b.shot==='smash'?u**.75:b.shot==='drop'?u*u:u;
+    // Keep the shuttle at its contact position during the visible preparation phase.
+    const phase=typeof ClayRig!=='undefined'?ClayRig:typeof require==='function'?require('./clay-rig.js'):null;
+    if(i&&u<1&&phase&&b.striker!=='')state.p[Number(b.striker)]=a.board.p[Number(b.striker)].map((v,k)=>v+(b.board.p[Number(b.striker)][k]-v)*phase.travelProgress(b.shot,u,true));
+    const flightT=phase&&b.striker!==''?phase.flightProgress(b.shot,u):b.shot==='smash'?u**.75:b.shot==='drop'?u*u:u;
     if(flight)state.ball=routePoint(flight,flightT);
     else if(i&&u<.5)state.ball=clone(a.board.ball);
     return {i,state,flight,flightT,interpolated:i>0&&u<.999999,t};

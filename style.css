@@ -140,3 +140,17 @@ body.focus-mode{overflow:hidden}.focused-board .panelhead{position:sticky;top:0;
 .avatar-select{width:100%;min-width:0;background:#1c2925;color:#c8d9cc;border:1px solid #3b4b42;border-radius:5px;padding:4px 5px;font-size:11px;font-weight:600}
 .avatar-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:600px){.avatar-select{font-size:13px;min-height:31px}}
+
+/* V3.4: dedicated close-up of the actual articulated mesh. */
+.rig-dialog{color:var(--text);background:#192423;border:1px solid #40564b;border-radius:16px;width:min(94vw,640px);max-height:94dvh;padding:18px;overflow:auto;box-shadow:0 20px 80px #0009}
+.rig-dialog::backdrop{background:#050b09bd;backdrop-filter:blur(5px)}
+.rig-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px}.rig-header h2{font-size:21px}.rig-header p{font-size:12px;color:var(--muted);margin-top:4px}.rig-header .smallbtn{min-width:34px;font-size:14px}
+.rig-preview{position:relative;background:#21362b;border:1px solid #40564b;border-radius:11px;overflow:hidden}
+#rig-canvas{display:block;width:100%;height:clamp(220px,47vh,440px)}
+.rig-stage{position:absolute;bottom:11px;left:11px;font-size:12px;font-weight:650;color:#e7f6df;background:#12201acc;border:1px solid #718b65;border-radius:6px;padding:6px 9px;pointer-events:none}
+.rig-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rig-options label,.rig-range{display:flex;flex-direction:column;gap:4px;color:#afc3b7;font-size:12px;min-width:0}
+.rig-options select{min-width:0;width:100%;font-size:13px;padding:9px;color:var(--text);background:#101d19;border:1px solid #41564c;border-radius:7px}
+.rig-range{margin-top:9px}.rig-range span{display:flex;justify-content:space-between;gap:8px}.rig-range input{width:100%;accent-color:var(--accent);margin:0;min-height:24px}
+.rig-transport{display:flex;align-items:center;gap:13px;margin-top:10px}.rig-transport .rig-range{flex:1;margin-top:0}.rig-transport .btn{font-size:12px;padding:10px}
+@media(max-width:440px){.rig-dialog{padding:12px}.rig-header h2{font-size:18px}.rig-options{grid-template-columns:1fr}.rig-header p{font-size:11px}#rig-canvas{height:clamp(210px,39vh,320px)}}
