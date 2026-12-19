@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="CourtLab – Bảng chiến thuật cầu lông đánh đôi tương tác. Sắp xếp vị trí, vẽ đường cầu và mô phỏng tình huống.">
 <title>CourtLab — Bảng chiến thuật cầu lông</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="#board"><span class="brandmark"><span></span><span></span><span></span></span><span>Court<span class="brandaccent">Lab</span><small>BADMINTON TACTICS</small></span></a>
-  <nav aria-label="Điều hướng"><a class="navlink active" href="#board">Bảng chiến thuật</a><a class="navlink" href="#library">Đội hình mẫu</a></nav>
+  <nav aria-label="Điều hướng"><a class="navlink active" href="#board">Bảng chiến thuật</a><a class="navlink" href="#library">Đội hình mẫu</a><a class="navlink" href="#rallies">Thư viện rally</a></nav>
   <div class="header-actions"><button id="save" class="btn secondary" title="Lưu chiến thuật trên thiết bị">Lưu chiến thuật</button><button id="export" class="btn primary">Xuất ảnh</button></div>
 </header>
 <main>
-  <section class="intro"><div><div class="eyebrow">PHÒNG CHIẾN THUẬT</div><h1>Làm chủ từng vị trí<span class="brandaccent">.</span></h1><p>Mô phỏng chiến thuật đánh đôi, từng bước di chuyển trên sân.</p></div><div class="mode-note"><span class="mode-dot"></span> Đánh đôi <span class="mode-sep">/</span> 4 người chơi</div></section>
+  <section class="intro"><div><div class="eyebrow">PHÒNG CHIẾN THUẬT</div><h1>Làm chủ từng vị trí<span class="brandaccent">.</span></h1><p>Biên tập chiến thuật đánh đôi và phát lại từng pha cầu.</p></div><div class="mode-note"><span class="mode-dot"></span> Đánh đôi <span class="mode-sep">/</span> 4 người chơi</div></section>
   <div class="workspace" id="board">
     <aside class="toolpanel panel" aria-label="Công cụ">
       <h2>Công cụ</h2>
@@ -28,7 +28,7 @@
       <div class="toolbottom"><button class="tool" id="undo"><span class="toolicon">↶</span><span>Hoàn tác</span></button><button class="tool" id="reset"><span class="toolicon">↺</span><span>Đặt lại</span></button></div>
     </aside>
     <section class="boardpanel panel">
-      <div class="panelhead"><div><h2>Bảng chiến thuật</h2><p id="formation-label">Đội hình tự do</p></div><div class="boardhead-actions"><button class="smallbtn" id="zones" aria-pressed="false">Vùng bao sân</button><button class="smallbtn" id="clear">Xóa nét vẽ</button></div></div>
+      <div class="panelhead"><div><h2>Bảng chiến thuật</h2><p id="formation-label">Đội hình tự do</p></div><div class="boardhead-actions"><button class="smallbtn" id="flight-toggle" aria-pressed="true">Quỹ đạo cầu</button><button class="smallbtn" id="zones" aria-pressed="false">Vùng bao sân</button><button class="smallbtn" id="clear">Xóa nét vẽ</button></div></div>
       <div class="court-stage">
         <div class="court-legend"><span><i class="team-dot blue"></i> ĐỘI A</span><span class="net-label">LƯỚI</span><span>ĐỘI B <i class="team-dot orange"></i></span></div>
         <div class="court" id="court">
@@ -39,11 +39,27 @@
           <button class="marker p-3" data-player="3" aria-label="Di chuyển người chơi B2" title="B2: kéo thả hoặc phím mũi tên">B2</button>
           <button id="shuttle" class="shuttle" aria-label="Di chuyển quả cầu" title="Kéo thả quả cầu" hidden>◆</button>
         </div>
-        <div class="courtfoot"><span id="hint">Kéo thả các người chơi để sắp xếp vị trí.</span><span>13,40 × 6,10 m</span></div>
+        <div class="courtfoot"><span id="hint">Kéo thả các người chơi để sắp xếp vị trí.</span><span>13,40 × 6,10 m</span></div><div class="rally-status" id="rally-status" hidden><div><span id="rally-current-shot"></span><strong id="rally-current-note"></strong></div><span id="rally-current-count"></span></div>
       </div>
-      <div class="timeline">
-        <div class="timeline-heading"><div><h3>Chuỗi di chuyển</h3><p id="timeline-desc">Lưu vị trí để phát lại tình huống.</p></div><button class="smallbtn" id="add-step">+ Thêm bước</button></div>
-        <div class="timeline-row"><button id="play" class="playbtn" aria-label="Phát lại chuỗi">▶</button><div id="steps" class="steps"></div><button id="clear-steps" class="smallbtn">Xóa chuỗi</button></div>
+      <div class="timeline" id="rally-editor">
+        <div class="timeline-heading"><div><h3>Mô phỏng pha cầu</h3><p id="timeline-desc">Thêm vị trí xuất phát, sau đó tạo từng cú đánh.</p></div><button class="smallbtn" id="clear-steps" disabled>Xóa chuỗi</button></div>
+        <div class="transport">
+          <div class="transport-buttons"><button class="smallbtn transport-icon" id="prev-step" aria-label="Bước trước" title="Bước trước">|◀</button><button id="play" class="playbtn" aria-label="Phát lại pha cầu">▶</button><button class="smallbtn transport-icon" id="next-step" aria-label="Bước tiếp theo" title="Bước tiếp theo">▶|</button></div>
+          <div class="seek-wrap"><input id="seek" aria-label="Tua thời gian pha cầu" type="range" min="0" max="1" value="0" step="0.01" disabled><div class="timecode"><span id="elapsed">0:00.0</span><span id="total">0:00.0</span></div></div>
+          <label class="speed-label"><span>Tốc độ</span><select id="speed" aria-label="Tốc độ phát"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+          <button class="smallbtn" id="loop" aria-pressed="false" title="Phát lặp">↻ Lặp</button>
+        </div>
+        <div class="timeline-row"><div id="steps" class="steps" aria-label="Các bước trong pha cầu"></div><button class="smallbtn add-step" id="add-step">+ Thêm bước</button></div>
+        <div class="step-editor">
+          <div class="editor-header"><h4 id="editor-title">Thiết lập bước mới</h4><button class="textbtn danger-text" id="delete-step" disabled>Xóa bước</button></div>
+          <div class="step-fields">
+            <label><span>Kỹ thuật đánh</span><select id="shot-type"><option value="serve">Giao cầu</option><option value="clear">Clear / Phông cầu</option><option value="lift">Lift / Nâng cầu</option><option value="smash">Smash / Đập cầu</option><option value="drop">Drop / Bỏ nhỏ</option><option value="drive">Drive / Tạt cầu</option><option value="net">Net Shot / Gài lưới</option><option value="block">Block / Chặn cầu</option></select></label>
+            <label><span>Quỹ đạo minh họa</span><select id="trajectory"><option value="auto">Theo kỹ thuật</option><option value="straight">Thẳng</option><option value="curve-up">Cong lên</option><option value="curve-down">Cong xuống</option></select></label>
+            <label><span>Thời lượng (giây)</span><input id="duration" type="number" min="0.2" max="10" step="0.1" value="1.2" inputmode="decimal"></label>
+          </div>
+          <label class="note-label"><span>Ghi chú chiến thuật</span><textarea id="step-note" maxlength="280" rows="2" placeholder="Ví dụ: A1 bắt lưới, A2 lùi về cuối sân..."></textarea></label>
+          <div class="editor-actions"><span id="editor-hint">Kéo vị trí và quả cầu, rồi thêm bước.</span><button class="smallbtn" id="update-step" disabled>Cập nhật bước</button></div>
+        </div>
       </div>
     </section>
     <aside class="rightpanel panel" id="library">
@@ -53,10 +69,15 @@
       <div class="sidebar-section players-section"><h2>Người chơi</h2><div class="teamgroup"><span>Đội A</span><div class="playerrow"><i class="player-dot" style="--c:#56adff">A1</i><input aria-label="Tên người chơi A1" data-name="0" maxlength="18" value="Người chơi 1"></div><div class="playerrow"><i class="player-dot" style="--c:#70e0bd">A2</i><input aria-label="Tên người chơi A2" data-name="1" maxlength="18" value="Người chơi 2"></div></div><div class="teamgroup"><span>Đội B</span><div class="playerrow"><i class="player-dot" style="--c:#ffb965">B1</i><input aria-label="Tên người chơi B1" data-name="2" maxlength="18" value="Người chơi 3"></div><div class="playerrow"><i class="player-dot" style="--c:#fa82a5">B2</i><input aria-label="Tên người chơi B2" data-name="3" maxlength="18" value="Người chơi 4"></div></div></div>
     </aside>
   </div>
+  <section class="rally-library" id="rallies">
+    <div class="library-head"><div><h2>Thư viện pha cầu</h2><p>Chọn tình huống minh họa để mở, phát lại và chỉnh sửa trực tiếp.</p></div></div>
+    <div id="rally-cards" class="rally-cards"></div>
+    <p class="simulation-note">Quỹ đạo 2D minh họa đường đi, không phải mô phỏng vật lý độ cao hoặc tốc độ cầu thực.</p>
+  </section>
   <div class="bottomrow"><span>Gợi ý: chọn Hướng chạy hoặc Đường cầu, sau đó kéo trên sân để vẽ.</span><button class="textbtn" id="load">Mở chiến thuật đã lưu</button></div>
 </main>
 <footer><span>CourtLab</span><span>Bảng chiến thuật cầu lông</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,13 +1,20 @@
 # CourtLab — Badminton tactics board
 
-Mở index.html trong trình duyệt hoặc dùng VS Code Live Server. Không cần cài đặt thư viện, không cần backend.
+Bảng chiến thuật cầu lông đánh đôi tương tác. Mở index.html trong trình duyệt, dùng VS Code Live Server hoặc GitHub Pages. Không cần cài đặt thư viện hay backend.
 
-## Công cụ
-- Kéo 4 người chơi trên sân bằng chuột hoặc cảm ứng. Phím mũi tên cũng hỗ trợ di chuyển.
-- Chọn hướng chạy, đường cầu rồi kéo để vẽ; xóa nét hoặc hoàn tác.
-- Thêm quả cầu và vùng bao sân minh họa.
-- Chọn đội hình mẫu, thêm nhiều bước và phát lại chuỗi.
-- Lưu/mở chiến thuật trên trình duyệt (mỗi thiết bị lưu một bản); xuất ảnh PNG.
+## Bảng chiến thuật
+- Kéo thả 4 người chơi và quả cầu bằng chuột, cảm ứng hoặc phím mũi tên.
+- Chọn hướng chạy, đường cầu, vẽ nét và hoàn tác.
+- Sử dụng đội hình mẫu và vùng bao sân minh họa.
+
+## Mô phỏng pha cầu (Rally)
+1. Sắp xếp vị trí 4 người chơi và quả cầu rồi chọn **Thêm bước** để tạo bước xuất phát.
+2. Kéo vị trí và quả cầu đến trạng thái tiếp theo, chọn kỹ thuật cú đánh từ bước trước, quỹ đạo, thời lượng và ghi chú. Chọn **Thêm bước**.
+3. Chọn bước để xem; thay đổi và chọn **Cập nhật bước** để lưu chỉnh sửa; có thể xóa bước.
+4. Phát, tạm dừng, tua thời gian, chuyển bước, đổi tốc độ hoặc phát lặp. Thư viện cung cấp 4 pha cầu mẫu có thể chỉnh sửa.
+5. Lưu/mở dữ liệu trên thiết bị và xuất ảnh PNG. Dữ liệu lưu cục bộ, phiên bản cũ được đọc tương thích.
+
+Đường cầu là quỹ đạo 2D minh họa; không phải mô hình vật lý cầu thực.
 
 ## GitHub Pages
-Đưa nội dung thư mục này (index.html, style.css, app.js) vào repository. Trong Settings → Pages chọn Deploy from a branch và chọn thư mục root.
+Đưa index.html, style.css, app.js và README.md vào repository. Chọn Settings → Pages → Deploy from a branch, main, /(root).
