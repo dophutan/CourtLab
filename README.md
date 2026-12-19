@@ -1,4 +1,4 @@
-# CourtLab V3.1 — Badminton tactics board
+# CourtLab V3.2 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -23,3 +23,8 @@ Bản lưu V1/V2 được sao chép sang thư viện V3 khi mở lần đầu, k
 
 ## Hosting
 Đưa các tệp trong thư mục này vào root repo. GitHub Pages: main / root. Không cần cài dependency.
+
+## V3.2 — hướng sân và ảnh người chơi
+- Chọn **Ngang / Dọc** ở chế độ 2D; tọa độ, đường vẽ, timeline, quỹ đạo và phím mũi tên được chuyển theo hướng hiển thị. 3D vẫn độc lập, trở về 2D giữ hướng đã chọn.
+- Đổi tên (tối đa 24 ký tự) và tải ảnh từng người chơi ở khung Người chơi. Ảnh JPG/PNG/WebP tối đa 8 MB, được cắt vuông và thu nhỏ thành JPEG 160×160, không gửi lên máy chủ. Ảnh và tên dùng chung suốt một chiến thuật; có thể đổi/xóa ảnh, hoàn tác, lưu, tải lại và xuất JSON.
+- PNG xuất theo hướng/góc nhìn đang dùng, có tên và ảnh người chơi. JSON chứa ảnh đại diện: chỉ chia sẻ nếu có quyền chia sẻ ảnh.

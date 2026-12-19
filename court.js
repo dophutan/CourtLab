@@ -19,3 +19,26 @@ function drawScene(c,w,h,s,withPlayers=false,preview=null,route=null){
  s.paths.forEach(path);if(preview)path(preview);
  if(withPlayers){const r=Math.max(12,w*.028);s.p.forEach((p,i)=>{c.beginPath();c.arc(X(p[0]),Y(p[1]),r,0,Math.PI*2);c.fillStyle=colors[i];c.fill();c.strokeStyle='#efffef';c.lineWidth=Math.max(2,w*.003);c.stroke();c.fillStyle='#142220';c.font='bold '+Math.max(12,w*.019)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(ids[i],X(p[0]),Y(p[1]));});if(s.ball){c.fillStyle='#fff5c2';c.beginPath();c.arc(X(s.ball[0]),Y(s.ball[1]),r*.55,0,Math.PI*2);c.fill();}}
 }
+
+// Rotate the court itself, not the marker labels or portraits.
+function drawCourt2D(c,w,h,s,orientation,preview=null,route=null){
+ c.save();
+ if(orientation==='vertical'){c.translate(w,0);c.rotate(Math.PI/2);drawScene(c,h,w,s,false,preview,route);}
+ else drawScene(c,w,h,s,false,preview,route);
+ c.restore();
+}
+// Draw upright labels and player photos in the exported image.
+function drawPlayerOverlay(c,w,h,s,names,images,project,ballH=0){
+ const unit=Math.min(w,h),r=Math.max(15,unit*.034),fontsize=Math.max(13,unit*.023);
+ s.p.forEach((p,i)=>{
+  const [x,y]=project(p,0),image=images[i];
+  c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=colors[i];c.fill();
+  if(image){c.clip();c.drawImage(image,x-r,y-r,r*2,r*2);}else{c.fillStyle='#142220';c.font='bold '+Math.max(13,r*.95)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(ids[i],x,y);}
+  c.restore();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.lineWidth=Math.max(2,r*.12);c.strokeStyle=colors[i];c.stroke();
+  c.font='650 '+fontsize+'px system-ui';c.textAlign='center';c.textBaseline='middle';
+  let label=names[i],limit=unit*.39;while(c.measureText(label).width>limit&&label.length>1)label=label.slice(0,-1);if(label!==names[i])label+='…';
+  const tw=c.measureText(label).width+fontsize*.8,th=fontsize*1.55,lx=Math.max(tw/2+3,Math.min(w-tw/2-3,x)),ly=y+r+th+4>h?y-r-th/2-5:y+r+th/2+5;
+  c.fillStyle='#122520ee';c.beginPath();c.roundRect(lx-tw/2,ly-th/2,tw,th,5);c.fill();c.fillStyle='#f4fff8';c.fillText(label,lx,ly);
+ });
+ if(s.ball){const [x,y]=project(s.ball,ballH);c.beginPath();c.arc(x,y,Math.max(6,r*.45),0,Math.PI*2);c.fillStyle='#fff5c2';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();}
+}

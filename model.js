@@ -12,6 +12,11 @@ const CourtModel = (() => {
   const SHOTS={serve:{name:'Giao cầu',curve:.055,duration:.65},clear:{name:'Clear',curve:.17,duration:1.8},lift:{name:'Lift',curve:.14,duration:1.55},smash:{name:'Smash',curve:0,duration:.55},drop:{name:'Drop',curve:.09,duration:1.2},drive:{name:'Drive',curve:0,duration:.7},net:{name:'Net Shot',curve:.045,duration:.65},block:{name:'Block',curve:0,duration:.7}};
   const MAX_STEPS=100, MAX_PATHS=250, clone=v=>JSON.parse(JSON.stringify(v)), clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
   const defaultNames=()=>ids.map((_,i)=>'Người chơi '+(i+1));
+  const defaultPhotos=()=>ids.map(()=>null);
+  const validPhoto=v=>typeof v==='string'&&v.length<=80000&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:null;
+  // Camera orientation never changes stored tactical coordinates.
+  const orient=(p,orientation)=>orientation==='vertical'?[1-p[1],p[0]]:[...p];
+  const unorient=(p,orientation)=>orientation==='vertical'?[p[1],1-p[0]]:[...p];
   const fresh=()=>({p:clone(presets[0].p),ball:null,paths:[],formation:'free',zones:false});
   const coord=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='number'&&Number.isFinite(x));
   const point=v=>coord(v)?v.map(x=>clamp(x)):null;
@@ -35,7 +40,7 @@ const CourtModel = (() => {
     const steps=(v.steps||[]).map(s=>({board:board(s.board||s),...meta(s.board?s:{shot:'drive',duration:.9})}));
     const names=(v.names||raw.names||defaultNames()); if(!Array.isArray(names))throw Error('Danh sách người chơi không hợp lệ');
     const selectedStep=steps.length?clamp(Number.isInteger(v.selectedStep)?v.selectedStep:0,0,steps.length-1):-1;
-    return {version:3,state,steps,names:ids.map((id,i)=>short(names[i],24,id)),selectedStep,dirty:!!v.dirty,editor:meta(v.editor||steps[selectedStep]||{}),
+    return {version:3,state,steps,names:ids.map((id,i)=>short(names[i],24,id)),photos:ids.map((_,i)=>validPhoto(Array.isArray(v.photos)?v.photos[i]:null)),orientation:v.orientation==='vertical'?'vertical':'horizontal',selectedStep,dirty:!!v.dirty,editor:meta(v.editor||steps[selectedStep]||{}),
       mode:steps.length&&v.mode==='next'?'next':'edit',projectChanged:!!v.projectChanged,rallyTitle:short(v.rallyTitle,80,'Pha cầu tự do'),category:short(v.category,40,'Tự do'),projectId:typeof v.projectId==='string'?v.projectId.slice(0,100):null};
   }
   function routeFor(a,b,m){
@@ -61,6 +66,6 @@ const CourtModel = (() => {
   }
   function reorder(steps,from,to){if(!Number.isInteger(from)||!Number.isInteger(to)||from<=0||to<=0||from>=steps.length||to>=steps.length||from===to)return false;steps.splice(to,0,steps.splice(from,1)[0]);return true;}
   function closest(p,players){if(!p)return '';return String(players.reduce((best,q,i)=>Math.hypot(p[0]-q[0],p[1]-q[1])<Math.hypot(p[0]-players[best][0],p[1]-players[best][1])?i:best,0));}
-  return {colors,ids,presets,SHOTS,MAX_STEPS,MAX_PATHS,clone,clamp,defaultNames,fresh,meta,board,normalize,routeFor,shotRoute,routePoint,times,interpolate,reorder,closest};
+  return {colors,ids,presets,SHOTS,MAX_STEPS,MAX_PATHS,clone,clamp,defaultNames,defaultPhotos,validPhoto,orient,unorient,fresh,meta,board,normalize,routeFor,shotRoute,routePoint,times,interpolate,reorder,closest};
 })();
 if(typeof module!=='undefined')module.exports=CourtModel;

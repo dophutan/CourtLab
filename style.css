@@ -85,3 +85,54 @@ body.focus-mode{overflow:hidden}.focused-board .panelhead{position:sticky;top:0;
 .court.perspective .marker{width:clamp(23px,2.6vw,31px);height:clamp(23px,2.6vw,31px);font-size:10px;border-width:1.5px;box-shadow:0 1px 6px #071b12b8}
 .court.perspective .shuttle{width:23px;height:23px;font-size:12px}
 @media(max-width:600px){.camera-controls{gap:7px;padding:6px 8px;margin-bottom:8px}.camera-controls label{flex-basis:75px}.camera-controls .smallbtn{font-size:10px;min-height:31px}.court.perspective{aspect-ratio:1.18}.court.perspective .marker{width:29px;height:29px}.view-switch .smallbtn{min-width:30px}}
+
+/* V3.2: orientation + local player identities. */
+.orientation-controls{display:flex;align-items:center;gap:9px;margin-bottom:10px;color:#b8c9bd;font-size:12px;font-weight:650}
+.orientation-controls[hidden]{display:none}
+.orientation-controls .smallbtn{min-width:65px}
+.orientation-controls .smallbtn span{font-size:16px;line-height:0;vertical-align:-1px}
+.court.vertical-court{width:min(100%,340px);aspect-ratio:6.1/13.4;margin-inline:auto}
+.vertical-stage .court-legend{width:min(100%,340px);margin-inline:auto;letter-spacing:.03em}
+.vertical-stage .court-legend>span{gap:4px}
+.focused-board .court.vertical-court{width:min(100%,340px,calc((100dvh - 140px)*.4552))}
+.marker{--player-color:#56adff;border-color:var(--player-color);overflow:visible}
+.marker.p-1{--player-color:#70e0bd}.marker.p-2{--player-color:#ffb965}.marker.p-3{--player-color:#fa82a5}
+.marker .marker-id{position:relative;z-index:1}
+.marker-photo{position:absolute;inset:0;border-radius:50%;height:100%;width:100%;object-fit:cover;pointer-events:none}
+.marker-photo[hidden],.player-dot img[hidden],.remove-photo[hidden]{display:none}
+.marker.has-photo{border-width:3px}.marker.has-photo .marker-id{visibility:hidden}
+.marker-name{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);display:block;padding:4px 6px;color:#f2fff5;background:#12231feb;border:1px solid #577267;border-radius:5px;font-size:11px;font-weight:650;line-height:1.15;max-width:120px;width:max-content;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;box-shadow:0 2px 5px #09171155}
+.marker.name-up .marker-name{top:auto;bottom:calc(100% + 4px)}
+.marker.name-left .marker-name{right:0;left:auto;transform:none}
+.marker.name-right .marker-name{left:0;transform:none}
+.marker:focus-visible .marker-name,.marker:hover .marker-name{max-width:180px;z-index:8}
+.court.playing .marker:disabled,.court.playing .shuttle:disabled{opacity:1}
+.court.perspective .marker.has-photo{border-width:2.5px}
+.player-help{font-size:11px;line-height:1.4;color:var(--muted);margin-top:4px}
+.playerrow{align-items:flex-start;gap:8px}
+.player-dot{width:32px;height:32px;border:2px solid var(--c);position:relative;overflow:hidden;margin-top:3px}
+.player-dot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.player-dot.has-photo>span{visibility:hidden}
+.player-identity{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.player-identity input{font-size:13px;padding:4px 3px}
+.player-photo-actions{display:flex;gap:4px;flex-wrap:wrap}
+.photo-action{background:#263532;border:1px solid #3c5045;color:#c1d7c8;border-radius:5px;font-size:11px;line-height:1.2;font-weight:600;padding:5px 7px;min-height:25px}
+.photo-action:hover{border-color:#a3df73;color:#b5ef72}.remove-photo{background:transparent;color:#e7a4a4;border-color:#634744}
+@media(max-width:600px){
+ .orientation-controls{margin-bottom:7px;font-size:11px}.orientation-controls .smallbtn{min-height:32px;min-width:66px}
+ .court.vertical-court{width:min(100%,300px)}
+ .focused-board .court.vertical-court{width:min(100%,300px)}
+ .vertical-stage .court-legend{width:min(100%,300px)}
+ .marker-name{max-width:91px;font-size:10px;padding:3px 5px}.marker:focus-visible .marker-name,.marker:hover .marker-name{max-width:115px}
+ .player-help{grid-column:1/-1}.player-identity input{font-size:16px}.photo-action{min-height:35px;padding:6px 7px}.player-dot{width:30px;height:30px}
+}
+/* Keep the complete portrait court in view in compact full-screen mode. */
+.focused-board.vertical-view .court-stage{max-width:660px}
+.focused-board.vertical-view .court.vertical-court{width:min(100%,340px,calc((100dvh - 240px)*.4552))}
+@media(max-width:600px){
+ .focused-board.vertical-view .panelhead>div:first-child{display:none}
+ .focused-board.vertical-view .panelhead{padding:5px 8px}
+ .focused-board.vertical-view .focus-tools{gap:3px;padding:4px}
+ .focused-board.vertical-view .focus-tools .smallbtn{min-height:30px;padding:4px 6px}
+ .focused-board.vertical-view .court.vertical-court{width:min(100%,300px,max(145px,calc((100dvh - 355px)*.4552)))}
+}

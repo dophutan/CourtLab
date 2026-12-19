@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101617">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3.1">
+<link rel="stylesheet" href="style.css?v=3.2">
 </head>
 <body>
 <a class="skip-link" href="#board">Đến bảng chiến thuật</a>
@@ -40,13 +40,14 @@
       <div class="panelhead"><div><h2>Bảng chiến thuật</h2><p id="formation-label">Đội hình tự do</p></div><div class="boardhead-actions"><div class="view-switch" role="group" aria-label="Chế độ hiển thị"><button class="smallbtn" id="view-2d" aria-pressed="true">2D</button><button class="smallbtn" id="view-3d" aria-pressed="false">3D</button></div><button class="smallbtn" id="flight-toggle" aria-pressed="true">Quỹ đạo cầu</button><button class="smallbtn" id="zones" aria-pressed="false">Vùng bao sân</button><button class="smallbtn" id="clear">Xóa nét</button><button class="smallbtn" id="focus-mode" aria-pressed="false" title="Mở rộng bảng chiến thuật">⛶ Toàn màn hình</button></div></div>
       <div class="focus-tools" hidden><button class="smallbtn" data-tool="move">Di chuyển</button><button class="smallbtn" data-tool="arrow">Hướng chạy</button><button class="smallbtn" data-tool="shot">Đường cầu</button><button class="smallbtn" data-tool="erase">Xóa nét</button><button class="smallbtn" id="focus-ball">Quả cầu</button><button class="smallbtn" id="focus-undo">Hoàn tác</button><button class="smallbtn" id="focus-redo">Làm lại</button></div>
       <div class="court-stage">
-        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button></div><div class="court-legend"><span><i class="team-dot blue"></i> ĐỘI A</span><span class="net-label">LƯỚI</span><span>ĐỘI B <i class="team-dot orange"></i></span></div>
+        <div class="orientation-controls" id="orientation-controls" role="group" aria-label="Hướng sân 2D"><span>Hướng sân</span><div class="view-switch"><button class="smallbtn" id="court-horizontal" aria-pressed="true"><span aria-hidden="true">▭</span> Ngang</button><button class="smallbtn" id="court-vertical" aria-pressed="false"><span aria-hidden="true">▯</span> Dọc</button></div></div>
+        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
         <div class="court" id="court">
           <canvas id="court-canvas" tabindex="0" aria-label="Sân cầu lông. Khi chọn công cụ vẽ, dùng phím mũi tên và Space để chọn điểm."></canvas><span id="keyboard-cursor" aria-hidden="true" hidden>+</span>
-          <button class="marker p-0" data-player="0" aria-label="Di chuyển người chơi A1" title="A1: kéo thả hoặc phím mũi tên">A1</button>
-          <button class="marker p-1" data-player="1" aria-label="Di chuyển người chơi A2" title="A2: kéo thả hoặc phím mũi tên">A2</button>
-          <button class="marker p-2" data-player="2" aria-label="Di chuyển người chơi B1" title="B1: kéo thả hoặc phím mũi tên">B1</button>
-          <button class="marker p-3" data-player="3" aria-label="Di chuyển người chơi B2" title="B2: kéo thả hoặc phím mũi tên">B2</button>
+          <button class="marker p-0" data-player="0" aria-label="Di chuyển người chơi A1" title="A1: kéo thả hoặc phím mũi tên"><span class="marker-id">A1</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 1</span></button>
+          <button class="marker p-1" data-player="1" aria-label="Di chuyển người chơi A2" title="A2: kéo thả hoặc phím mũi tên"><span class="marker-id">A2</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 2</span></button>
+          <button class="marker p-2" data-player="2" aria-label="Di chuyển người chơi B1" title="B1: kéo thả hoặc phím mũi tên"><span class="marker-id">B1</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 3</span></button>
+          <button class="marker p-3" data-player="3" aria-label="Di chuyển người chơi B2" title="B2: kéo thả hoặc phím mũi tên"><span class="marker-id">B2</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 4</span></button>
           <button id="shuttle" class="shuttle" aria-label="Di chuyển quả cầu" title="Kéo thả quả cầu" hidden>◆</button>
         </div>
         <div class="courtfoot"><span id="hint">Kéo thả các người chơi để sắp xếp vị trí.</span><span>13,40 × 6,10 m</span></div><div class="rally-status" id="rally-status" hidden><div><span id="rally-current-shot"></span><strong id="rally-current-note"></strong></div><span id="rally-current-count"></span></div>
@@ -83,7 +84,7 @@
       <div class="sidebar-section"><h2>Đội hình mẫu</h2><p class="aside-subtitle">Chọn tình huống để bắt đầu</p>
         <div class="presets" id="presets"></div>
       </div>
-      <div class="sidebar-section players-section"><h2>Người chơi</h2><div class="teamgroup"><span>Đội A</span><div class="playerrow"><i class="player-dot" style="--c:#56adff">A1</i><input aria-label="Tên người chơi A1" data-name="0" maxlength="18" value="Người chơi 1"></div><div class="playerrow"><i class="player-dot" style="--c:#70e0bd">A2</i><input aria-label="Tên người chơi A2" data-name="1" maxlength="18" value="Người chơi 2"></div></div><div class="teamgroup"><span>Đội B</span><div class="playerrow"><i class="player-dot" style="--c:#ffb965">B1</i><input aria-label="Tên người chơi B1" data-name="2" maxlength="18" value="Người chơi 3"></div><div class="playerrow"><i class="player-dot" style="--c:#fa82a5">B2</i><input aria-label="Tên người chơi B2" data-name="3" maxlength="18" value="Người chơi 4"></div></div></div>
+      <div class="sidebar-section players-section"><h2>Người chơi</h2><p class="player-help">Ảnh JPG, PNG, WebP tối đa 8 MB. Tên và ảnh hiện trên sân, chỉ lưu trên thiết bị.</p><input id="player-photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="teamgroup"><span>Đội A</span><div class="playerrow"><span class="player-dot" style="--c:#56adff"><span>A1</span><img alt="" hidden></span><div class="player-identity"><input aria-label="Tên người chơi A1" data-name="0" maxlength="24" value="Người chơi 1"><div class="player-photo-actions"><button class="photo-action" data-photo="0" aria-label="Tải ảnh người chơi A1">Tải ảnh</button><button class="photo-action remove-photo" data-remove-photo="0" aria-label="Xóa ảnh người chơi A1" hidden>Xóa</button></div></div></div><div class="playerrow"><span class="player-dot" style="--c:#70e0bd"><span>A2</span><img alt="" hidden></span><div class="player-identity"><input aria-label="Tên người chơi A2" data-name="1" maxlength="24" value="Người chơi 2"><div class="player-photo-actions"><button class="photo-action" data-photo="1" aria-label="Tải ảnh người chơi A2">Tải ảnh</button><button class="photo-action remove-photo" data-remove-photo="1" aria-label="Xóa ảnh người chơi A2" hidden>Xóa</button></div></div></div></div><div class="teamgroup"><span>Đội B</span><div class="playerrow"><span class="player-dot" style="--c:#ffb965"><span>B1</span><img alt="" hidden></span><div class="player-identity"><input aria-label="Tên người chơi B1" data-name="2" maxlength="24" value="Người chơi 3"><div class="player-photo-actions"><button class="photo-action" data-photo="2" aria-label="Tải ảnh người chơi B1">Tải ảnh</button><button class="photo-action remove-photo" data-remove-photo="2" aria-label="Xóa ảnh người chơi B1" hidden>Xóa</button></div></div></div><div class="playerrow"><span class="player-dot" style="--c:#fa82a5"><span>B2</span><img alt="" hidden></span><div class="player-identity"><input aria-label="Tên người chơi B2" data-name="3" maxlength="24" value="Người chơi 4"><div class="player-photo-actions"><button class="photo-action" data-photo="3" aria-label="Tải ảnh người chơi B2">Tải ảnh</button><button class="photo-action remove-photo" data-remove-photo="3" aria-label="Xóa ảnh người chơi B2" hidden>Xóa</button></div></div></div></div></div>
     </aside>
   </div>
   <section class="rally-library" id="rallies">
@@ -99,11 +100,11 @@
 </main>
 <footer><span>CourtLab</span><span>Bảng chiến thuật cầu lông</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="model.js?v=3.1"></script>
-<script src="court.js?v=3.1"></script>
-<script src="court3d.js?v=3.1"></script>
-<script src="samples.js?v=3.1"></script>
-<script src="storage.js?v=3.1"></script>
-<script src="app.js?v=3.1"></script>
+<script src="model.js?v=3.2"></script>
+<script src="court.js?v=3.2"></script>
+<script src="court3d.js?v=3.2"></script>
+<script src="samples.js?v=3.2"></script>
+<script src="storage.js?v=3.2"></script>
+<script src="app.js?v=3.2"></script>
 </body>
 </html>
