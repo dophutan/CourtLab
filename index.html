@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101617">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3.6">
+<link rel="stylesheet" href="style.css?v=3.7">
 </head>
 <body>
 <a class="skip-link" href="#board">Đến bảng chiến thuật</a>
@@ -61,22 +61,33 @@
           <button class="smallbtn" id="loop" aria-pressed="false" title="Phát lặp">↻ Lặp</button>
         </div>
         <div class="timeline-row"><div id="steps" class="steps" aria-label="Các bước trong pha cầu"></div></div>
-        <div class="timeline-tools"><button class="btn primary" id="add-step">+ Vị trí xuất phát</button><div class="timeline-actions"><button class="smallbtn" id="duplicate-step" title="Nhân bản bước">Nhân bản</button><button class="smallbtn" id="move-left" aria-label="Dời bước sang trái">←</button><button class="smallbtn" id="move-right" aria-label="Dời bước sang phải">→</button></div></div>
+        <div class="timeline-tools"><div class="quick-modes view-switch" role="group" aria-label="Chế độ tạo pha cầu"><button id="mode-quick" class="smallbtn" aria-pressed="true">Quick</button><button id="mode-pro" class="smallbtn" aria-pressed="false">Pro</button></div><div class="timeline-actions"><button class="smallbtn" id="duplicate-step" title="Nhân bản bước">Nhân bản</button><button class="smallbtn" id="move-left" aria-label="Dời bước sang trái">←</button><button class="smallbtn" id="move-right" aria-label="Dời bước sang phải">→</button></div></div>
         <p id="step-limit" class="limit-note"></p>
         <div class="step-editor">
           <div class="editor-header"><h4 id="editor-title">Vị trí xuất phát</h4><div class="editor-mode"><button class="smallbtn" id="cancel-next" hidden>Hủy cú mới</button><button class="textbtn danger-text" id="delete-step" disabled>Xóa bước</button></div></div>
+          <div id="quick-picker" hidden>
+            <div class="quick-head"><strong id="quick-title">Cú đánh tiếp theo</strong><span>22 kỹ thuật</span></div>
+            <div id="shot-tabs" class="shot-tabs" role="group" aria-label="Nhóm kỹ thuật"></div>
+            <div id="quick-shots" class="quick-shots"></div>
+          </div>
           <div class="step-fields" id="shot-fields">
             <label><span>Người đánh</span><select id="striker"></select></label>
             <label><span>Người nhận</span><select id="receiver"></select></label>
-            <label><span>Điểm chạm cầu</span><select id="contact"><option value="ball">Quả cầu bước trước</option><option value="player">Vị trí người đánh</option></select></label>
-            <label><span>Điểm đến</span><select id="target"><option value="ball">Kéo quả cầu tự do</option><option value="player">Vị trí người nhận</option></select></label>
-            <label><span>Kỹ thuật đánh</span><select id="shot-type"><option value="serve">Giao cầu</option><option value="clear">Clear / Phông cầu</option><option value="lift">Lift / Nâng cầu</option><option value="smash">Smash / Đập cầu</option><option value="drop">Drop / Bỏ nhỏ</option><option value="drive">Drive / Tạt cầu</option><option value="net">Net Shot / Gài lưới</option><option value="block">Block / Chặn cầu</option></select></label>
-            <label><span>Quỹ đạo minh họa</span><select id="trajectory"><option value="auto">Theo kỹ thuật</option><option value="straight">Thẳng</option><option value="curve-up">Cong lên</option><option value="curve-down">Cong xuống</option></select></label>
             <label><span>Thời lượng (giây)</span><input id="duration" type="number" min="0.2" max="10" step="0.05" value="1.2" inputmode="decimal"></label>
           </div>
           <div id="direction-tools" class="direction-tools"><span>Hướng đánh</span><button class="smallbtn" data-lane="straight">Thẳng sân</button><button class="smallbtn" data-lane="cross">Chéo sân</button><button class="smallbtn" data-lane="middle">Vào giữa</button></div>
-          <label class="note-label"><span>Ghi chú chiến thuật</span><textarea id="step-note" maxlength="280" rows="2" placeholder="Ví dụ: A1 bắt lưới, A2 lùi về cuối sân..."></textarea></label>
-          <div class="editor-actions"><span id="editor-hint">Kéo vị trí và quả cầu, rồi thêm bước.</span><button class="btn primary" id="update-step" disabled>Cập nhật bước</button></div>
+          <div class="quick-extra"><button class="smallbtn" id="advanced-toggle" aria-expanded="false" aria-controls="advanced-fields" hidden>Tùy chỉnh nâng cao ▾</button><button class="smallbtn" id="quick-preview" hidden>▶ Xem động tác 3D</button></div>
+          <div id="advanced-fields">
+            <div class="step-fields">
+              <label><span>Kỹ thuật đánh</span><select id="shot-type"><option value="serve">Giao cầu</option></select></label>
+              <label><span>Cách đánh</span><select id="stroke"><option value="forehand">Thuận tay</option><option value="backhand">Trái tay</option></select></label>
+              <label><span>Điểm chạm cầu</span><select id="contact"><option value="ball">Quả cầu bước trước</option><option value="player">Vị trí người đánh</option></select></label>
+              <label><span>Điểm đến</span><select id="target"><option value="ball">Kéo quả cầu tự do</option><option value="player">Vị trí người nhận</option></select></label>
+              <label><span>Quỹ đạo minh họa</span><select id="trajectory"><option value="auto">Theo kỹ thuật</option><option value="straight">Thẳng</option><option value="curve-up">Cong lên</option><option value="curve-down">Cong xuống</option></select></label>
+            </div>
+          </div>
+          <label id="initial-note" class="note-label"><span>Ghi chú chiến thuật</span><textarea id="step-note" maxlength="280" rows="2" placeholder="Ví dụ: A1 bắt lưới, A2 lùi về cuối sân..."></textarea></label>
+          <div class="editor-actions"><span id="editor-hint">Kéo vị trí và quả cầu, rồi thêm bước.</span><button class="btn secondary" id="update-step" disabled>Cập nhật bước</button><button class="btn primary" id="add-step">+ Vị trí xuất phát</button></div>
         </div>
       </div>
     </section>
@@ -98,13 +109,13 @@
     </section>
     <div class="bottomrow"><span>Phím tắt: phím mũi tên để di chuyển · Space để vẽ điểm · Ctrl/⌘ Z để hoàn tác.</span></div>
 </main>
-<footer><span>CourtLab</span><span>Bảng chiến thuật cầu lông</span></footer>
+<footer><span>CourtLab · V3.7</span><span>Bảng chiến thuật cầu lông</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="rig-dialog" class="rig-dialog" aria-labelledby="rig-title">
  <div class="rig-header"><div><h2 id="rig-title">Nhân vật Soft Clay</h2><p>Quan sát model Blender có bộ xương và clip kỹ thuật đánh cầu.</p></div><button class="smallbtn" id="rig-close" aria-label="Đóng xem cận cảnh">✕</button></div>
  <div class="rig-preview"><canvas id="rig-canvas" aria-label="Nhân vật 3D và động tác đánh cầu"></canvas><span id="rig-stage" class="rig-stage">Tư thế sẵn sàng</span><span id="rig-model-status" class="rig-model-status" aria-live="polite">Đang chuẩn bị model…</span></div>
  <p id="rig-fallback" class="simulation-note" hidden>Không thể dựng mesh mới trên thiết bị này; đang sử dụng nhân vật phiên bản tương thích.</p>
- <div class="rig-options"><label><span>Người chơi</span><select id="rig-player"></select></label><label><span>Kỹ thuật</span><select id="rig-shot"><option value="smash">Smash / Đập cầu</option><option value="clear">Clear / Phông cầu</option><option value="drop">Drop / Bỏ nhỏ</option><option value="drive">Drive / Tạt cầu</option><option value="net">Net Shot / Gài lưới</option><option value="lift">Lift / Nâng cầu</option><option value="serve">Giao cầu</option><option value="block">Block / Chặn cầu</option></select></label></div>
+ <div class="rig-options"><label><span>Người chơi</span><select id="rig-player"></select></label><label><span>Kỹ thuật</span><select id="rig-shot"><option value="smash">Smash / Đập cầu</option><option value="clear">Clear / Phông cầu</option><option value="drop">Drop / Bỏ nhỏ</option><option value="drive">Drive / Tạt cầu</option><option value="net">Net Shot / Gài lưới</option><option value="lift">Lift / Nâng cầu</option><option value="serve">Giao cầu</option><option value="block">Block / Chặn cầu</option></select></label><label><span>Cách đánh</span><select id="rig-stroke"><option value="forehand">Thuận tay</option><option value="backhand">Trái tay</option></select></label></div>
  <div class="rig-view-options"><label class="rig-range"><span>Góc nhìn</span><input id="rig-angle" type="range" min="-180" max="180" value="12" step="1" aria-label="Xoay nhân vật"></label><label class="rig-range"><span>Thu phóng <output id="rig-zoom-value">1.0×</output></span><input id="rig-zoom" type="range" min=".8" max="1.4" step=".1" value="1" aria-label="Thu phóng nhân vật"></label></div>
  <div class="rig-transport"><button class="btn primary" id="rig-play" aria-pressed="false">▶ Phát động tác</button><label class="rig-range"><span>Tiến độ <output id="rig-time">0%</output></span><input id="rig-scrub" aria-label="Tua động tác" type="range" min="0" max="1" step=".01" value="0"></label></div>
 </dialog>
@@ -132,17 +143,18 @@
   <p id="capture-saved" class="capture-note">Clip lưu trên trình duyệt này (không đồng bộ giữa thiết bị); xuất JSON để sao lưu. Video không được lưu.</p>
  </div>
 </dialog>
-<script src="clay-capture.js?v=3.6"></script>
-<script src="clay-rig.js?v=3.6"></script>
-<script src="model.js?v=3.6"></script>
-<script src="court.js?v=3.6"></script>
-<script src="clay-player.js?v=3.6"></script>
-<script src="clay-asset.js?v=3.6"></script>
-<script src="clay-mesh.js?v=3.6"></script>
-<script src="court3d.js?v=3.6"></script>
-<script src="samples.js?v=3.6"></script>
-<script src="storage.js?v=3.6"></script>
-<script src="app.js?v=3.6"></script>
-<script src="capture-studio.js?v=3.6"></script>
+<script src="shots.js?v=3.7"></script>
+<script src="clay-capture.js?v=3.7"></script>
+<script src="clay-rig.js?v=3.7"></script>
+<script src="model.js?v=3.7"></script>
+<script src="court.js?v=3.7"></script>
+<script src="clay-player.js?v=3.7"></script>
+<script src="clay-asset.js?v=3.7"></script>
+<script src="clay-mesh.js?v=3.7"></script>
+<script src="court3d.js?v=3.7"></script>
+<script src="samples.js?v=3.7"></script>
+<script src="storage.js?v=3.7"></script>
+<script src="app.js?v=3.7"></script>
+<script src="capture-studio.js?v=3.7"></script>
 </body>
 </html>

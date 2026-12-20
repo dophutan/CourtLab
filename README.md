@@ -1,4 +1,4 @@
-# CourtLab V3.6 — Badminton tactics board
+# CourtLab V3.7 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -58,3 +58,10 @@ Bản lưu V1/V2 được sao chép sang thư viện V3 khi mở lần đầu, k
 - Độ sâu và góc khớp là ước lượng monocular; không đo chính xác bước di chuyển tuyệt đối, bật nhảy, tiếp xúc cầu, vợt hay cổ tay xoay nhanh. Giữ toạ độ tactical và đích cầu. Ở đầu/cuối clip trên sân, pha trộn animation mặc định để hồi vị. Chưa có dữ liệu vận động viên mặc định; người dùng tải video của mình.
 - Tài liệu MediaPipe: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
 - `clay-capture.js`: chuẩn hóa landmark, dẫn xuất skeleton và nội suy; `capture-studio.js`: chọn video, phân tích, xem/tua, quản lý clip. `node tests.cjs`: 32 kiểm thử, gồm fixture pose tổng hợp kiểm tra toán học, không phải motion capture vận động viên.
+
+## V3.7 — Quick Rally Builder
+
+- Quick mode (default): add starting positions, choose a shot in Favorites, Recent or one of 4 technique groups; previous receiver becomes next striker, with suggested opponent, landing and duration. Tap court or drag shuttle; Ctrl+Enter (or Enter outside editing controls) saves the shot. Pro mode keeps full manual controls. Favorites (up to 8) and recent techniques are saved locally.
+- 22 techniques share one catalogue (`shots.js`) across 2D flight, 3D animation, timeline, preview and Motion Capture Studio. Original eight GLB technique clips remain; 14 new techniques and the backhand variants use authored joint targets and runtime retargeting to the original rig. Motion is illustrative, not measured athlete motion, and an enabled user clip overrides the illustrative stroke for that technique.
+- Existing V3 JSON, saved tactics, names, portraits and court orientation remain compatible. Each step stores optional `stroke` (forehand by default). No server is required for the builder. Motion Capture video analysis still needs access to its external pose runtime/model and a suitable user video.
+- Run `node tests.cjs` for model, asset, shot, and capture validation tests.

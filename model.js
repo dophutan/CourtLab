@@ -9,7 +9,7 @@ const CourtModel = (() => {
     {id:'serve',name:'Giao cầu ngắn',desc:'Vị trí giao và đỡ cầu',p:[[.335,.70],[.13,.45],[.67,.30],[.87,.56]]},
     {id:'rotation',name:'Xoay vòng vị trí',desc:'Chuyển đổi đội hình',p:[[.33,.71],[.16,.29],[.76,.24],[.76,.76]]}
   ];
-  const SHOTS={serve:{name:'Giao cầu',curve:.055,duration:.65},clear:{name:'Clear',curve:.17,duration:1.8},lift:{name:'Lift',curve:.14,duration:1.55},smash:{name:'Smash',curve:0,duration:.55},drop:{name:'Drop',curve:.09,duration:1.2},drive:{name:'Drive',curve:0,duration:.7},net:{name:'Net Shot',curve:.045,duration:.65},block:{name:'Block',curve:0,duration:.7}};
+  const catalogue=typeof CourtShots!=='undefined'?CourtShots:require('./shots.js'),SHOTS=catalogue.shots;
   const MAX_STEPS=100, MAX_PATHS=250, clone=v=>JSON.parse(JSON.stringify(v)), clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
   const defaultNames=()=>ids.map((_,i)=>'Người chơi '+(i+1));
   const defaultPhotos=()=>ids.map(()=>null);
@@ -25,7 +25,7 @@ const CourtModel = (() => {
   const actor=v=>v!=null&&v!==''&&Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=3?String(Number(v)):'';
   function meta(m={}){
     const shot=Object.hasOwn(SHOTS,m.shot)?m.shot:'serve', dur=Number(m.duration);
-    return {shot,duration:clamp(Number.isFinite(dur)&&dur>0?dur:SHOTS[shot].duration,.2,10),
+    return {shot,stroke:m.stroke==='backhand'?'backhand':'forehand',duration:clamp(Number.isFinite(dur)&&dur>0?dur:SHOTS[shot].duration,.2,10),
       trajectory:['auto','straight','curve-up','curve-down'].includes(m.trajectory)?m.trajectory:'auto',note:short(m.note,280),
       striker:actor(m.striker),receiver:actor(m.receiver),contact:m.contact==='player'?'player':'ball',target:m.target==='player'?'player':'ball'};
   }
@@ -63,13 +63,21 @@ const CourtModel = (() => {
     // Keep the shuttle at its contact position during the visible preparation phase.
     const phase=typeof ClayRig!=='undefined'?ClayRig:typeof require==='function'?require('./clay-rig.js'):null;
     if(i&&u<1&&phase&&b.striker!=='')state.p[Number(b.striker)]=a.board.p[Number(b.striker)].map((v,k)=>v+(b.board.p[Number(b.striker)][k]-v)*phase.travelProgress(b.shot,u,true));
-    const flightT=phase&&b.striker!==''?phase.flightProgress(b.shot,u):b.shot==='smash'?u**.75:b.shot==='drop'?u*u:u;
+    const flightT=phase&&b.striker!==''?phase.flightProgress(b.shot,u):u**(SHOTS[b.shot]?.power||1);
     if(flight)state.ball=routePoint(flight,flightT);
     else if(i&&u<.5)state.ball=clone(a.board.ball);
     return {i,state,flight,flightT,interpolated:i>0&&u<.999999,t};
   }
   function reorder(steps,from,to){if(!Number.isInteger(from)||!Number.isInteger(to)||from<=0||to<=0||from>=steps.length||to>=steps.length||from===to)return false;steps.splice(to,0,steps.splice(from,1)[0]);return true;}
   function closest(p,players){if(!p)return '';return String(players.reduce((best,q,i)=>Math.hypot(p[0]-q[0],p[1]-q[1])<Math.hypot(p[0]-players[best][0],p[1]-players[best][1])?i:best,0));}
-  return {colors,ids,presets,SHOTS,MAX_STEPS,MAX_PATHS,clone,clamp,defaultNames,defaultPhotos,defaultAvatars,validPhoto,orient,unorient,fresh,meta,board,normalize,routeFor,shotRoute,routePoint,times,interpolate,reorder,closest};
+  // Auto next is a suggestion, independent of saved player positions.
+  function suggestNext(board,previous={},shot='drive',lane=null,strikerOverride=null){
+    shot=Object.hasOwn(SHOTS,shot)?shot:'drive';const spec=SHOTS[shot],prev=meta(previous);
+    const striker=actor(strikerOverride)||prev.receiver||closest(board.ball,board.p)||'0',i=Number(striker),from=board.p[i],direction=i<2?1:-1;
+    const y=lane||spec.lane,ball=[clamp(.5+direction*spec.depth,.035,.965),clamp(y==='cross'?1-from[1]:y==='middle'?.5:from[1],.08,.92)];
+    const receiver=(i<2?[2,3]:[0,1]).reduce((best,k)=>Math.hypot(ball[0]-board.p[k][0],ball[1]-board.p[k][1])<Math.hypot(ball[0]-board.p[best][0],ball[1]-board.p[best][1])?k:best);
+    return {ball,editor:meta({shot,striker,receiver:String(receiver),contact:board.ball?'ball':'player',target:'ball'})};
+  }
+  return {colors,ids,presets,SHOTS,suggestNext,MAX_STEPS,MAX_PATHS,clone,clamp,defaultNames,defaultPhotos,defaultAvatars,validPhoto,orient,unorient,fresh,meta,board,normalize,routeFor,shotRoute,routePoint,times,interpolate,reorder,closest};
 })();
 if(typeof module!=='undefined')module.exports=CourtModel;

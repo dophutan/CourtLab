@@ -75,12 +75,17 @@ const ClayAsset=(()=>{
   for(let i=0;i<2;i++){const k=i?'R':'L',a=s.arms[i],l=s.legs[i];points['upper_arm.'+k]=[a.shoulder,sub(a.elbow,a.shoulder)];points['forearm.'+k]=[a.elbow,sub(a.hand,a.elbow)];points['hand.'+k]=[a.hand,i?s.racket:a.handDir];points['thigh.'+k]=[l.hip,sub(l.knee,l.hip)];points['shin.'+k]=[l.knee,sub(l.ankle,l.knee)];points['foot.'+k]=[l.ankle,s.feet[i]];}
   return asset.defaults.map((n,i)=>{const goal=points[asset.nodeNames[i]];if(!goal)return {...n};const [position,direction,yaw=0]=goal,turn=[0,Math.sin(yaw/2),0,Math.cos(yaw/2)],old=qmul(turn,n.rotation),d=qbetween(qrot(old,[0,1,0]),direction);return {...n,translation:position,rotation:qmul(d,old)};});
  }
+ function dynamicPose(asset,p){
+  const rig=typeof ClayRig!=='undefined'?ClayRig:require('./clay-rig.js'),phase=p.phase||0;
+  if(phase<1e-7||phase>.999999)return clipPose(asset,'ready',0);
+  return blendPose(clipPose(asset,'ready',0),capturedPose(asset,rig.animationSkeleton(p)),smooth(Math.min(phase/.06,(1-phase)/.08)));
+ }
  function choosePose(asset,p){
-  if(p.capture){const c=capturedPose(asset,p.capture);if(p.capturePreview)return c;const phase=p.phase||0,w=smooth(Math.min(phase/.08,(1-phase)/.10));return blendPose(clipPose(asset,p.shot,phase),c,w);}
+  if(p.capture){const c=capturedPose(asset,p.capture);if(p.capturePreview)return c;const phase=p.phase||0,w=smooth(Math.min(phase/.08,(1-phase)/.10));return blendPose(asset.clips.has(p.shot)&&p.stroke!=='backhand'?clipPose(asset,p.shot,phase):dynamicPose(asset,{...p,capture:null}),c,w);}
   const ready=clipPose(asset,'ready',0),run=p.active?clipPose(asset,'run',p.cycle??((p.travel||0)*2)%1):ready;
   const runWeight=p.active?clamp((p.stepAmount||0)*4.4):0;
   if(!p.actor)return blendPose(ready,run,runWeight);
-  const shot=clipPose(asset,p.shot,p.phase||0),recover=smooth(((p.phase||0)-.56)/.30)*runWeight;
+  const shot=asset.clips.has(p.shot)&&p.stroke!=='backhand'?clipPose(asset,p.shot,p.phase||0):dynamicPose(asset,p),recover=smooth(((p.phase||0)-.56)/.30)*runWeight;
   return blendPose(shot,run,recover);
  }
  function skinMatrices(asset,p){

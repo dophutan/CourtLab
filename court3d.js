@@ -19,8 +19,7 @@ const Court3D=(()=>{
  }
  // Illustrative heights in metres, not a physics simulation.
  function height(shot,t,startHeight=null){
-   const settings={serve:[1.1,.85,1.2],clear:[2.5,1.05,3.2],lift:[.65,1.1,3.5],smash:[2.9,.55,.12],drop:[2.5,.65,.55],drive:[1.3,1.2,.16],net:[.65,.55,.95],block:[1.3,.65,.65]};
-   const [a,b,arc]=settings[shot]||settings.drive;return (startHeight??a)*(1-t)+b*t+4*arc*t*(1-t);
+   const catalogue=typeof CourtShots!=='undefined'?CourtShots:require('./shots.js');const [a,b,arc]=(catalogue.shots[shot]||catalogue.shots.drive).height;return (startHeight??a)*(1-t)+b*t+4*arc*t*(1-t);
  }
  function draw(c,w,h,s,palette,labels,{yaw=-18,elevation=40,route=null,shot='drive',preview=null,ballHeight=0,labelsOnCanvas=false,avatars=[],poses=[]}={}){
   const cam=camera(w,h,yaw,elevation),P=cam.project,V=(x,z,y=0)=>P(world([x,z],y)),lw=Math.max(1,w/600);

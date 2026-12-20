@@ -200,7 +200,7 @@ const ClayMesh=(()=>{
  }
  function render(c,cam,base,color,index,style,p,detail=false){
   try{
-   const key=JSON.stringify([cam.eyeDirection,cam.project(base),cam.project(add(base,[1,0,0])),color,style,p.facing,p.gait,p.stepAmount,p.jump,p.bob,p.pose,p.actor?p.phase:0,p.active?p.cycle:0,p.actor,p.actor?p.shot:'idle',p.capture,p.capturePreview,detail,typeof ClayAsset!=='undefined'?ClayAsset.revision():0]);
+   const key=JSON.stringify([cam.eyeDirection,cam.project(base),cam.project(add(base,[1,0,0])),color,style,p.facing,p.gait,p.stepAmount,p.jump,p.bob,p.pose,p.actor?p.phase:0,p.active?p.cycle:0,p.actor,p.actor?p.shot:'idle',p.stroke,p.capture,p.capturePreview,detail,typeof ClayAsset!=='undefined'?ClayAsset.revision():0]);
    let records=cache.get(c.canvas);if(!records){records=new Map();cache.set(c.canvas,records);}const previous=records.get(index);
    if(previous?.key===key){shadow(c,cam,base,p.jump||0);c.drawImage(previous.image,previous.x,previous.y,previous.w,previous.h);if(c.canvas.dataset){c.canvas.dataset.renderer=previous.engine;c.canvas.dataset.asset=previous.assetType;}return true;}
    const data=typeof ClayAsset!=='undefined'&&ClayAsset.renderData(cam,base,color,index,style,p,detail)||build(cam,base,color,index,style,p,detail);const {verts,indices,bounds}=data,assetType=data.assetType||'procedural';

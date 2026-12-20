@@ -2,7 +2,7 @@
 // CourtLab markerless pose retarget. The input is 33 MediaPipe WORLD landmarks,
 // not a true multi-camera motion-capture stream. Preserve the court route.
 const ClayCapture=(()=>{
- const SHOTS=['serve','clear','lift','smash','drop','drive','net','block'],KEY='courtlab-motion-v1';
+ const SHOTS=Object.keys((typeof CourtShots!=='undefined'?CourtShots:require('./shots.js')).shots),KEY='courtlab-motion-v1';
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t;
  const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),len=v=>Math.hypot(...v);
  const norm=(v,f=[0,1,0])=>len(v)>1e-6?mul(v,1/len(v)):f,lerp=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),mid=(a,b)=>lerp(a,b,.5);

@@ -27,9 +27,9 @@ test('clay motion follows travel direction and returns to neutral at endpoints',
 test('only a smash striker jumps and swings; no residual jump at shot end',()=>{const a=Clay.motion(0,[.3,.3],[.3,.3],.23,'smash','0'),b=Clay.motion(1,[.3,.3],[.3,.3],.23,'smash','0');assert.ok(a.jump>.2&&a.swing>.2);assert.equal(b.jump,0);assert.equal(b.swing,0);assert.ok(Math.abs(Clay.motion(0,[.3,.3],[.3,.3],1,'smash','0').jump)<1e-8);});
 console.log(passed+' total tests including clay character settings and animation passed');
 const Rig=require('./clay-rig.js');
-test('each of eight shot styles has a different key contact or follow-through posture',()=>{
+test('each of 22 shot styles has a different key contact or follow-through posture',()=>{
  const poses=Object.keys(M.SHOTS).map(shot=>Rig.motion(0,[.3,.4],[.3,.4],Rig.contactPhase(shot),shot,'0').pose);
- assert.equal(new Set(poses.map(p=>JSON.stringify(p))).size,8);
+ assert.equal(new Set(poses.map(p=>JSON.stringify(p))).size,22);
 });
 test('fixed-length limb joints stay valid through shot and movement cycles',()=>{
  for(const shot of Object.keys(M.SHOTS))for(let j=0;j<=20;j++)for(const i of [0,1]){
@@ -140,3 +140,28 @@ test('saved capture can enable/disable board motion without changing tactical co
  Capture.remove('smash');assert.equal(Capture.get('smash'),null);delete global.localStorage;delete global.ClayCapture;
 });
 console.log(passed+' total tests including motion capture retargeting and activation passed');
+const Catalogue=require('./shots.js');
+test('V3.7 contains 22 unique techniques in four nonempty groups',()=>{
+ assert.equal(Object.keys(Catalogue.shots).length,22);assert.equal(Catalogue.groups.length,4);
+ assert.deepEqual(Catalogue.groups.map(([g])=>Object.values(M.SHOTS).filter(s=>s.group===g).length),[6,6,6,4]);
+ for(const id of Object.keys(M.SHOTS)){assert.equal(M.meta({shot:id}).shot,id);assert.ok(M.SHOTS[id].duration>=.2);}
+});
+test('suggestion inherits the previous receiver, targets the opposing team and leaves positions unchanged',()=>{
+ const b=M.fresh();b.ball=[.78,.69];const orig=M.clone(b);
+ for(const shot of Object.keys(M.SHOTS))for(const striker of ['0','1','2','3']){
+  const n=M.suggestNext(b,{receiver:striker},shot,'cross');assert.equal(n.editor.striker,striker);
+  assert.notEqual(Number(n.editor.receiver)<2,Number(striker)<2);assert.equal(n.ball[0]>.5,Number(striker)<2);
+  assert.equal(n.editor.duration,M.SHOTS[shot].duration);assert.deepEqual(b,orig);
+  assert.ok(Math.abs(n.ball[1]-(1-b.p[striker][1]))<.001);
+ }
+});
+test('new shot and backhand survive V3 document migration and export',()=>{
+ const d=M.normalize({...base,steps:[first,{...second,shot:'net_spin',stroke:'backhand'}]});assert.equal(d.steps[1].shot,'net_spin');assert.equal(d.steps[1].stroke,'backhand');assert.equal(d.steps[0].stroke,'forehand');
+});
+test('new authored techniques and forehand/backhand yield finite, distinct skin transforms',()=>{
+ const a=readAsset('softclay-female-court.glb');const poses=[];
+ for(const shot of Object.keys(M.SHOTS)){const t=Rig.contactPhase(shot),f=Asset.skinMatrices(a,Rig.motion(0,null,null,t,shot,'0')),b=Asset.skinMatrices(a,Rig.motion(0,null,null,t,shot,'0',1,null,'','backhand'));assert.ok(b.every(m=>m.every(Number.isFinite)));assert.ok(b.some((mat,i)=>mat.some((v,j)=>Math.abs(v-f[i][j])>.04)));poses.push(JSON.stringify(f));}
+ assert.equal(new Set(poses).size,22);
+});
+test('new techniques accept per-technique pose clips',()=>{for(const shot of Object.keys(M.SHOTS))assert.equal(Capture.prepare({...captureFixture(),shot}).clip.shot,shot);});
+console.log(passed+' total tests for CourtLab V3.7 passed');
