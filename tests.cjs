@@ -165,3 +165,27 @@ test('new authored techniques and forehand/backhand yield finite, distinct skin 
 });
 test('new techniques accept per-technique pose clips',()=>{for(const shot of Object.keys(M.SHOTS))assert.equal(Capture.prepare({...captureFixture(),shot}).clip.shot,shot);});
 console.log(passed+' total tests for CourtLab V3.7 passed');
+
+const Tactics=require('./tactics.js');
+test('coverage grid is bounded and assigns each cell to its own team',()=>{
+ const grid=Tactics.coverage(M.fresh());
+ assert.equal(grid.length,112);for(const g of grid){const [x,y,w,h]=g.rect;assert.ok(x>=0&&y>=0&&x+w<=1.000001&&y+h<=1.000001);assert.equal(g.player<2,x<.5);assert.equal(typeof g.gap,'boolean');}
+ assert.ok(grid.some(g=>g.gap)&&grid.some(g=>!g.gap));
+});
+test('smart target stays on opponent court with valid receiver and shot-appropriate depth',()=>{
+ const state=M.fresh(),before=M.clone(state);
+ for(const shot of Object.keys(M.SHOTS))for(let i=0;i<4;i++){const x=Tactics.smartTarget(state,i,shot);assert.equal(x.point[0]>.5,i<2);assert.notEqual(Number(x.receiver)<2,i<2);assert.ok(x.point.every(v=>v>.02&&v<.98));assert.ok(Math.abs(Math.abs(x.point[0]-.5)-M.SHOTS[shot].depth)<=.091);}
+ assert.deepEqual(state,before);
+});
+test('zoom and pan limits avoid showing blank edges',()=>{
+ assert.deepEqual(Tactics.panBounds(320,640,1,20,-30),[0,0]);assert.deepEqual(Tactics.panBounds(320,640,2,500,-800),[160,-320]);assert.deepEqual(Tactics.panBounds(320,640,2,12,-12),[12,-12]);
+});
+test('3D quality tiers choose bounded pixel densities and mesh fallback',()=>{
+ assert.deepEqual(Tactics.quality('eco',3),{dpr:1,mesh:false});assert.deepEqual(Tactics.quality('balanced',3),{dpr:1.5,mesh:true});assert.deepEqual(Tactics.quality('detail',3),{dpr:2,mesh:true});
+});
+test('V3.8 service worker manifest covers all local script and stylesheet URLs',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'sw.js'),'utf8'),manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.webmanifest'),'utf8'));
+ for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=3\.8)"/g)){assert.ok(sw.includes("'"+match[1]+"'"),match[1]);assert.ok(fs.existsSync(path.join(__dirname,match[1].split('?')[0])));}
+ assert.equal(manifest.scope,'./');for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(__dirname,icon.src)));
+});
+console.log(passed+' total tests for CourtLab V3.8 passed');

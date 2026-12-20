@@ -1,4 +1,4 @@
-# CourtLab V3.7 — Badminton tactics board
+# CourtLab V3.8 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -65,3 +65,13 @@ Bản lưu V1/V2 được sao chép sang thư viện V3 khi mở lần đầu, k
 - 22 techniques share one catalogue (`shots.js`) across 2D flight, 3D animation, timeline, preview and Motion Capture Studio. Original eight GLB technique clips remain; 14 new techniques and the backhand variants use authored joint targets and runtime retargeting to the original rig. Motion is illustrative, not measured athlete motion, and an enabled user clip overrides the illustrative stroke for that technique.
 - Existing V3 JSON, saved tactics, names, portraits and court orientation remain compatible. Each step stores optional `stroke` (forehand by default). No server is required for the builder. Motion Capture video analysis still needs access to its external pose runtime/model and a suitable user video.
 - Run `node tests.cjs` for model, asset, shot, and capture validation tests.
+
+## V3.8 — Mobile Tactical Workspace
+
+Quick mode opens a real modal: a bottom sheet on narrow screens, a side-aligned popup on tablets and a centered dialog on desktop. Select a shot, optionally choose direction/stroke or smart target, then Save & next (opens a **selection-only** popup, no unfinished extra step) or Save & close. Choose "Chỉnh trên sân" to keep the draft and place the shuttle/players; use the bottom action bar to save. Pro mode remains manual. Existing V3 data format is unchanged.
+
+- Portrait court default on first mobile portrait visit; an existing orientation preference is preserved. Touch: tap a marker then tap the court, drag a player, two-finger zoom, drag empty court to pan when zoomed, rotate 3D by touch, use zoom buttons as an accessible alternative.
+- Coverage grid uses nearest teammate in court-distance metres, orange indicates a point farther than illustrative 2.35m. Smart Target scores candidates on the opposite side by distance from opponents and preferred technique depth. These are heuristic visual aids, not measured coverage or automatic strategy.
+- Ghost Position shows previous saved coordinates; Storyboard displays frames; long-press a step for operations (button alternative). 3D Eco uses procedural characters, Balanced and Detail use lazy-loaded court GLBs at capped pixel density; close-up Studio still lazy loads detailed GLB.
+- Web manifest and service worker cache the static builder shell, with GLB caching on demand. No video is uploaded; offline Motion Capture inference needs its external model/runtime and may be unavailable. Installation depends on browser support.
+- `responsive-check.html` is a noindex developer QA harness with actual iframe viewports and a separate `?qa=1` storage namespace. The QA reset only clears that namespace. This is responsive layout simulation, not physical device/GPU testing.

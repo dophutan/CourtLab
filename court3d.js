@@ -21,7 +21,7 @@ const Court3D=(()=>{
  function height(shot,t,startHeight=null){
    const catalogue=typeof CourtShots!=='undefined'?CourtShots:require('./shots.js');const [a,b,arc]=(catalogue.shots[shot]||catalogue.shots.drive).height;return (startHeight??a)*(1-t)+b*t+4*arc*t*(1-t);
  }
- function draw(c,w,h,s,palette,labels,{yaw=-18,elevation=40,route=null,shot='drive',preview=null,ballHeight=0,labelsOnCanvas=false,avatars=[],poses=[]}={}){
+ function draw(c,w,h,s,palette,labels,{yaw=-18,elevation=40,route=null,shot='drive',preview=null,ballHeight=0,labelsOnCanvas=false,avatars=[],poses=[],useMesh=true}={}){
   const cam=camera(w,h,yaw,elevation),P=cam.project,V=(x,z,y=0)=>P(world([x,z],y)),lw=Math.max(1,w/600);
   const polygon=(pts,fill,stroke=null,width=1)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}};
   const line=(pts,color,width=1,dash=[])=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.setLineDash(dash);c.stroke();c.setLineDash([]);};
@@ -30,7 +30,7 @@ const Court3D=(()=>{
   polygon([P([-8.7,-.12,-4.8]),P([8.7,-.12,-4.8]),P([8.7,-.12,4.8]),P([-8.7,-.12,4.8])],'#39443e','#51625a',lw);
   polygon([V(0,0),V(1,0),V(1,1),V(0,1)],'#30694e');
   for(let i=0;i<12;i++)floor(i/12,0,(i+1)/12,1,i%2?'#2e7657':'#2d7053');
-  if(s.zones){for(let side=0;side<2;side++){const a=s.p[side*2],b=s.p[side*2+1],along=Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])*.5,ox=side*.5,mid=along?(a[0]+b[0])/2:(a[1]+b[1])/2,first=(along?a[0]<b[0]:a[1]<b[1])?side*2:side*2+1;const cut=along?Math.max(ox,Math.min(ox+.5,mid)):mid;c.save();c.globalAlpha=.25;if(along){floor(ox,0,cut,1,palette[first]);floor(cut,0,ox+.5,1,palette[first===side*2?side*2+1:side*2]);}else{floor(ox,0,ox+.5,cut,palette[first]);floor(ox,cut,ox+.5,1,palette[first===side*2?side*2+1:side*2]);}c.restore();}}
+  if(s.zones){c.save();for(const g of CourtTactics.coverage(s)){const [x,z,dx,dz]=g.rect;c.globalAlpha=g.gap?.34:.22;floor(x,z,x+dx,z+dz,g.gap?'#f8ad60':palette[g.player]);}c.restore();}
   const white='#e1f0e1',courtLine=(x0,z0,x1,z1)=>line([V(x0,z0),V(x1,z1)],white,1.55*lw);
   polygon([V(0,0),V(1,0),V(1,1),V(0,1)],null,white,2*lw);
   for(const z of [.0754,.9246])courtLine(0,z,1,z);
@@ -40,7 +40,7 @@ const Court3D=(()=>{
   for(const path of [...s.paths,...(preview?[preview]:[])])arrow([V(...path.a,.025),V(...path.b,.025)],path.type==='shot'?'#ffe58a':'#f0fff7',path.type==='shot'?[6*lw,4*lw]:[]);
   function player(p,i){
    const pose=poses[i]||ClayRig.motion(i),style=avatars[i]||(i%2?'female':'male');
-   if(!ClayMesh.render(c,cam,world(p),palette[i],i,style,pose))ClayPlayer.draw(c,cam,world(p),palette[i],i,style,pose);
+   if(!useMesh||!ClayMesh.render(c,cam,world(p),palette[i],i,style,pose))ClayPlayer.draw(c,cam,world(p),palette[i],i,style,pose);
    if(labelsOnCanvas){const base=V(...p),size=Math.max(5,w*.012);c.beginPath();c.arc(base[0],base[1],size,0,Math.PI*2);c.fillStyle=palette[i];c.fill();c.strokeStyle=white;c.stroke();c.fillStyle='#152220';c.font='bold '+Math.max(9,size*.9)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(labels[i],base[0],base[1]);}
   }
   const order=s.p.map((p,i)=>({p,i,d:V(...p)[2]})).sort((a,b)=>b.d-a.d),netDepth=V(.5,.5)[2];

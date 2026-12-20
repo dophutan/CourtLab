@@ -3,7 +3,7 @@ function drawScene(c,w,h,s,withPlayers=false,preview=null,route=null){
  const X=x=>x*w,Y=y=>y*h; c.clearRect(0,0,w,h);
  c.fillStyle='#286349';c.fillRect(0,0,w,h);
  for(let i=0;i<12;i++){c.fillStyle=i%2?'#2b684d':'#286349';c.fillRect(i*w/12,0,w/12,h);}
- if(s.zones){for(let side=0;side<2;side++){const a=s.p[side*2],b=s.p[side*2+1]; const vertical=Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])*0.5;const ox=side*.5; c.save();c.beginPath();c.rect(X(ox),0,w/2,h);c.clip();let m=vertical?(a[0]+b[0])/2:(a[1]+b[1])/2;let lo=vertical?Math.min(a[0],b[0]):Math.min(a[1],b[1]);let first=(vertical?a[0]:a[1])===lo?side*2:side*2+1;c.globalAlpha=.19;c.fillStyle=colors[first];if(vertical)c.fillRect(X(ox),0,X(m-ox),h);else c.fillRect(X(ox),0,w/2,Y(m));c.fillStyle=colors[first===side*2?side*2+1:side*2];if(vertical)c.fillRect(X(m),0,X(ox+.5-m),h);else c.fillRect(X(ox),Y(m),w/2,Y(1-m));c.restore();}}
+ if(s.zones){const grid=CourtTactics.coverage(s);c.save();for(const g of grid){const [x,y,dx,dy]=g.rect;c.globalAlpha=g.gap?.29:.19;c.fillStyle=g.gap?'#f8ad60':colors[g.player];c.fillRect(X(x),Y(y),X(dx)+.3,Y(dy)+.3);}c.restore();}
  c.strokeStyle='#d4e5d3';c.lineWidth=Math.max(1.3,w*.003);c.lineCap='butt';c.setLineDash([]);let inset=c.lineWidth/2;c.strokeRect(inset,inset,w-c.lineWidth,h-c.lineWidth);
  function line(x1,y1,x2,y2){c.beginPath();c.moveTo(X(x1),Y(y1));c.lineTo(X(x2),Y(y2));c.stroke();}
  for(const y of [.0754,.9246])line(0,y,1,y);

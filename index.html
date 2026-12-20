@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="CourtLab – Bảng chiến thuật cầu lông đánh đôi tương tác. Sắp xếp vị trí, vẽ đường cầu và mô phỏng tình huống.">
 <title>CourtLab — Bảng chiến thuật cầu lông</title>
 <link rel="canonical" href="https://dophutan.github.io/CourtLab/">
@@ -12,14 +12,16 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101617">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3.7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=3.8">
 </head>
 <body>
 <a class="skip-link" href="#board">Đến bảng chiến thuật</a>
 <header class="topbar">
   <a class="brand" href="#board"><span class="brandmark"><span></span><span></span><span></span></span><span>Court<span class="brandaccent">Lab</span><small>BADMINTON TACTICS</small></span></a>
   <nav aria-label="Điều hướng"><a class="navlink active" href="#board">Bảng chiến thuật</a><a class="navlink" href="#library">Đội hình mẫu</a><a class="navlink" href="#rallies">Pha cầu mẫu</a><a class="navlink" href="#my-tactics">Của tôi</a></nav>
-  <div class="header-actions"><button id="new-project" class="btn secondary">+ Mới</button><button id="save" class="btn primary">Lưu</button><details class="export-menu"><summary class="btn secondary">Xuất <span aria-hidden="true">▾</span></summary><div><button id="export">Ảnh PNG</button><button id="export-json">Tệp JSON</button><button id="import-json">Nhập JSON</button></div></details><input type="file" id="import-file" accept=".json,application/json" hidden></div>
+  <div class="header-actions"><button id="install-app" class="btn secondary" hidden>Cài ứng dụng</button><button id="new-project" class="btn secondary">+ Mới</button><button id="save" class="btn primary">Lưu</button><details class="export-menu"><summary class="btn secondary">Xuất <span aria-hidden="true">▾</span></summary><div><button id="export">Ảnh PNG</button><button id="export-json">Tệp JSON</button><button id="import-json">Nhập JSON</button></div></details><input type="file" id="import-file" accept=".json,application/json" hidden></div>
 </header>
 <main>
   <section class="intro"><div><h1>Làm chủ từng vị trí<span class="brandaccent">.</span></h1><p>Bảng chiến thuật đánh đôi · Thiết kế và phát lại pha cầu 2D / 3D</p></div><div class="mode-note"><span class="mode-dot"></span><span id="draft-status" role="status">Bản nháp mới</span></div></section>
@@ -37,23 +39,23 @@
       <div class="toolbottom"><button class="tool" id="undo"><span class="toolicon">↶</span><span>Hoàn tác</span></button><button class="tool" id="redo"><span class="toolicon">↪</span><span>Làm lại</span></button><button class="tool" id="reset"><span class="toolicon">↺</span><span>Đặt lại</span></button></div>
     </aside>
     <section class="boardpanel panel">
-      <div class="panelhead"><div><h2>Bảng chiến thuật</h2><p id="formation-label">Đội hình tự do</p></div><div class="boardhead-actions"><div class="view-switch" role="group" aria-label="Chế độ hiển thị"><button class="smallbtn" id="view-2d" aria-pressed="true">2D</button><button class="smallbtn" id="view-3d" aria-pressed="false">3D</button></div><button class="smallbtn" id="flight-toggle" aria-pressed="true">Quỹ đạo cầu</button><button class="smallbtn" id="zones" aria-pressed="false">Vùng bao sân</button><button class="smallbtn" id="clear">Xóa nét</button><button class="smallbtn" id="focus-mode" aria-pressed="false" title="Mở rộng bảng chiến thuật">⛶ Toàn màn hình</button></div></div>
+      <div class="panelhead"><div><h2>Bảng chiến thuật</h2><p id="formation-label">Đội hình tự do</p></div><div class="boardhead-actions"><div class="view-switch" role="group" aria-label="Chế độ hiển thị"><button class="smallbtn" id="view-2d" aria-pressed="true">2D</button><button class="smallbtn" id="view-3d" aria-pressed="false">3D</button></div><button class="smallbtn" id="flight-toggle" aria-pressed="true">Quỹ đạo cầu</button><button class="smallbtn" id="zones" aria-pressed="false">Bao sân</button><button class="smallbtn" id="ghost-toggle" aria-pressed="false">Vị trí trước</button><button class="smallbtn" id="clear">Xóa nét</button><button class="smallbtn" id="focus-mode" aria-pressed="false" title="Mở rộng bảng chiến thuật">⛶ Toàn màn hình</button></div></div>
       <div class="focus-tools" hidden><button class="smallbtn" data-tool="move">Di chuyển</button><button class="smallbtn" data-tool="arrow">Hướng chạy</button><button class="smallbtn" data-tool="shot">Đường cầu</button><button class="smallbtn" data-tool="erase">Xóa nét</button><button class="smallbtn" id="focus-ball">Quả cầu</button><button class="smallbtn" id="focus-undo">Hoàn tác</button><button class="smallbtn" id="focus-redo">Làm lại</button></div>
       <div class="court-stage">
         <div class="orientation-controls" id="orientation-controls" role="group" aria-label="Hướng sân 2D"><span>Hướng sân</span><div class="view-switch"><button class="smallbtn" id="court-horizontal" aria-pressed="true"><span aria-hidden="true">▭</span> Ngang</button><button class="smallbtn" id="court-vertical" aria-pressed="false"><span aria-hidden="true">▯</span> Dọc</button></div></div>
-        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button><button class="smallbtn" id="rig-open">Xem cận cảnh</button><button class="smallbtn capture-trigger" id="capture-open">Motion Capture</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
-        <div class="court" id="court">
+        <div class="camera-controls" id="camera-controls" hidden><label><span>Góc xoay <output id="yaw-value">−18°</output></span><input id="camera-yaw" aria-label="Góc xoay camera" type="range" min="-180" max="180" step="1" value="-18"></label><label><span>Góc cao <output id="pitch-value">40°</output></span><input id="camera-pitch" aria-label="Góc cao camera" type="range" min="25" max="75" step="1" value="40"></label><label class="quality-label"><span>Đồ họa</span><select id="quality"><option value="eco">Tiết kiệm</option><option value="balanced" selected>Cân bằng</option><option value="detail">Chi tiết</option></select></label><button class="smallbtn" id="camera-reset">Đặt lại góc</button><button class="smallbtn" id="rig-open">Xem cận cảnh</button><button class="smallbtn capture-trigger" id="capture-open">Motion Capture</button></div><div class="court-legend"><span><i class="team-dot blue"></i> <span id="court-team-a">ĐỘI A</span></span><span class="net-label">LƯỚI</span><span><span id="court-team-b">ĐỘI B</span> <i class="team-dot orange"></i></span></div>
+        <div class="court-view-tools" role="group" aria-label="Thu phóng sân"><button class="smallbtn" id="zoom-out" aria-label="Thu nhỏ sân">−</button><output id="court-zoom">100%</output><button class="smallbtn" id="zoom-in" aria-label="Phóng to sân">+</button><button class="smallbtn" id="zoom-reset">Đặt lại</button></div><div id="court-viewport" class="court-viewport"><div class="court" id="court">
           <canvas id="court-canvas" tabindex="0" aria-label="Sân cầu lông. Khi chọn công cụ vẽ, dùng phím mũi tên và Space để chọn điểm."></canvas><span id="keyboard-cursor" aria-hidden="true" hidden>+</span>
           <button class="marker p-0" data-player="0" aria-label="Di chuyển người chơi A1" title="A1: kéo thả hoặc phím mũi tên"><span class="marker-id">A1</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 1</span></button>
           <button class="marker p-1" data-player="1" aria-label="Di chuyển người chơi A2" title="A2: kéo thả hoặc phím mũi tên"><span class="marker-id">A2</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 2</span></button>
           <button class="marker p-2" data-player="2" aria-label="Di chuyển người chơi B1" title="B1: kéo thả hoặc phím mũi tên"><span class="marker-id">B1</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 3</span></button>
           <button class="marker p-3" data-player="3" aria-label="Di chuyển người chơi B2" title="B2: kéo thả hoặc phím mũi tên"><span class="marker-id">B2</span><img class="marker-photo" alt="" hidden><span class="marker-name" aria-hidden="true">Người chơi 4</span></button>
-          <button id="shuttle" class="shuttle" aria-label="Di chuyển quả cầu" title="Kéo thả quả cầu" hidden>◆</button>
-        </div>
-        <div class="courtfoot"><span id="hint">Kéo thả các người chơi để sắp xếp vị trí.</span><span>13,40 × 6,10 m</span></div><div class="rally-status" id="rally-status" hidden><div><span id="rally-current-shot"></span><strong id="rally-current-note"></strong></div><span id="rally-current-count"></span></div>
+          <div id="ghost-layer" aria-hidden="true"></div><span id="touch-coordinate" aria-hidden="true" hidden></span><button id="shuttle" class="shuttle" aria-label="Di chuyển quả cầu" title="Kéo thả quả cầu" hidden>◆</button>
+        </div></div>
+        <div id="coverage-key" class="coverage-key" hidden><span class="coverage-gap"></span> Khoảng trống ước lượng (&gt;2,35m)</div><div class="mobile-toolbar" role="group" aria-label="Công cụ sân"><button class="smallbtn" data-tool="move">✥ Di chuyển</button><button class="smallbtn" data-tool="arrow">↗ Hướng chạy</button><button class="smallbtn" data-tool="shot">⤳ Đường cầu</button><button class="smallbtn" id="mobile-ball">◈ Quả cầu</button><button class="smallbtn" data-tool="erase">⌫ Xóa nét</button><button class="smallbtn" id="mobile-undo">↶ Hoàn tác</button><button class="smallbtn" id="mobile-redo">↪ Làm lại</button><button class="smallbtn" id="mobile-reset">↺ Đặt lại</button></div><div class="courtfoot"><span id="hint">Kéo thả các người chơi để sắp xếp vị trí.</span><span>13,40 × 6,10 m</span></div><div class="rally-status" id="rally-status" hidden><div><span id="rally-current-shot"></span><strong id="rally-current-note"></strong></div><span id="rally-current-count"></span></div>
       </div>
       <div class="timeline" id="rally-editor">
-        <div class="timeline-heading"><div><h3>Mô phỏng pha cầu</h3><p id="timeline-desc">Thêm vị trí xuất phát, sau đó tạo từng cú đánh.</p></div><button class="smallbtn" id="clear-steps" disabled>Xóa chuỗi</button></div>
+        <div class="timeline-heading"><div><h3>Mô phỏng pha cầu</h3><p id="timeline-desc">Thêm vị trí xuất phát, sau đó tạo từng cú đánh.</p></div><div class="timeline-head-actions"><button class="smallbtn" id="story-open" disabled>Storyboard</button><button class="smallbtn" id="clear-steps" disabled>Xóa chuỗi</button></div></div>
         <div class="transport">
           <div class="transport-buttons"><button class="smallbtn transport-icon" id="prev-step" aria-label="Bước trước" title="Bước trước">|◀</button><button id="play" class="playbtn" aria-label="Phát lại pha cầu">▶</button><button class="smallbtn transport-icon" id="next-step" aria-label="Bước tiếp theo" title="Bước tiếp theo">▶|</button></div>
           <div class="seek-wrap"><input id="seek" aria-label="Tua thời gian pha cầu" type="range" min="0" max="1" value="0" step="0.01" disabled><div class="timecode"><span id="elapsed">0:00.0</span><span id="total">0:00.0</span></div></div>
@@ -61,22 +63,17 @@
           <button class="smallbtn" id="loop" aria-pressed="false" title="Phát lặp">↻ Lặp</button>
         </div>
         <div class="timeline-row"><div id="steps" class="steps" aria-label="Các bước trong pha cầu"></div></div>
-        <div class="timeline-tools"><div class="quick-modes view-switch" role="group" aria-label="Chế độ tạo pha cầu"><button id="mode-quick" class="smallbtn" aria-pressed="true">Quick</button><button id="mode-pro" class="smallbtn" aria-pressed="false">Pro</button></div><div class="timeline-actions"><button class="smallbtn" id="duplicate-step" title="Nhân bản bước">Nhân bản</button><button class="smallbtn" id="move-left" aria-label="Dời bước sang trái">←</button><button class="smallbtn" id="move-right" aria-label="Dời bước sang phải">→</button></div></div>
+        <div class="timeline-tools"><div class="quick-modes view-switch" role="group" aria-label="Chế độ tạo pha cầu"><button id="mode-quick" class="smallbtn" aria-pressed="true">Quick</button><button id="mode-pro" class="smallbtn" aria-pressed="false">Pro</button></div><div class="timeline-actions"><button class="smallbtn" id="step-menu" aria-label="Tùy chọn bước">⋯</button><button class="smallbtn" id="duplicate-step" title="Nhân bản bước">Nhân bản</button><button class="smallbtn" id="move-left" aria-label="Dời bước sang trái">←</button><button class="smallbtn" id="move-right" aria-label="Dời bước sang phải">→</button></div></div>
         <p id="step-limit" class="limit-note"></p>
         <div class="step-editor">
           <div class="editor-header"><h4 id="editor-title">Vị trí xuất phát</h4><div class="editor-mode"><button class="smallbtn" id="cancel-next" hidden>Hủy cú mới</button><button class="textbtn danger-text" id="delete-step" disabled>Xóa bước</button></div></div>
-          <div id="quick-picker" hidden>
-            <div class="quick-head"><strong id="quick-title">Cú đánh tiếp theo</strong><span>22 kỹ thuật</span></div>
-            <div id="shot-tabs" class="shot-tabs" role="group" aria-label="Nhóm kỹ thuật"></div>
-            <div id="quick-shots" class="quick-shots"></div>
-          </div>
           <div class="step-fields" id="shot-fields">
             <label><span>Người đánh</span><select id="striker"></select></label>
             <label><span>Người nhận</span><select id="receiver"></select></label>
             <label><span>Thời lượng (giây)</span><input id="duration" type="number" min="0.2" max="10" step="0.05" value="1.2" inputmode="decimal"></label>
           </div>
           <div id="direction-tools" class="direction-tools"><span>Hướng đánh</span><button class="smallbtn" data-lane="straight">Thẳng sân</button><button class="smallbtn" data-lane="cross">Chéo sân</button><button class="smallbtn" data-lane="middle">Vào giữa</button></div>
-          <div class="quick-extra"><button class="smallbtn" id="advanced-toggle" aria-expanded="false" aria-controls="advanced-fields" hidden>Tùy chỉnh nâng cao ▾</button><button class="smallbtn" id="quick-preview" hidden>▶ Xem động tác 3D</button></div>
+          <div class="quick-extra"><button class="smallbtn" id="reopen-popup" hidden>Đổi kỹ thuật</button><button class="smallbtn" id="smart-target" hidden>Gợi ý điểm rơi</button><button class="smallbtn" id="advanced-toggle" aria-expanded="false" aria-controls="advanced-fields" hidden>Tùy chỉnh nâng cao ▾</button><button class="smallbtn" id="quick-preview" hidden>▶ Xem động tác 3D</button></div>
           <div id="advanced-fields">
             <div class="step-fields">
               <label><span>Kỹ thuật đánh</span><select id="shot-type"><option value="serve">Giao cầu</option></select></label>
@@ -90,6 +87,7 @@
           <div class="editor-actions"><span id="editor-hint">Kéo vị trí và quả cầu, rồi thêm bước.</span><button class="btn secondary" id="update-step" disabled>Cập nhật bước</button><button class="btn primary" id="add-step">+ Vị trí xuất phát</button></div>
         </div>
       </div>
+      <div class="mobile-action" id="mobile-action"><button id="mobile-play" class="playbtn" aria-label="Phát lại pha cầu" disabled>▶</button><span id="mobile-draft-label">Vị trí xuất phát</span><button class="btn primary" id="mobile-shot">+ Vị trí xuất phát</button><button class="smallbtn" id="mobile-picker" hidden>Đổi cú</button></div>
     </section>
     <aside class="rightpanel panel" id="library">
       <div class="sidebar-section"><h2>Đội hình mẫu</h2><p class="aside-subtitle">Chọn tình huống để bắt đầu</p>
@@ -109,8 +107,26 @@
     </section>
     <div class="bottomrow"><span>Phím tắt: phím mũi tên để di chuyển · Space để vẽ điểm · Ctrl/⌘ Z để hoàn tác.</span></div>
 </main>
-<footer><span>CourtLab · V3.7</span><span>Bảng chiến thuật cầu lông</span></footer>
+<footer><span>CourtLab · V3.8</span><span>Bảng chiến thuật cầu lông</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="shot-popup" class="shot-popup" aria-labelledby="popup-title">
+ <div class="popup-header"><div><h2 id="popup-title">Thêm cú đánh</h2><p id="popup-subtitle">Chọn kỹ thuật</p></div><button class="smallbtn popup-close" id="popup-close" aria-label="Đóng popup">✕</button></div>
+ <div class="popup-body">
+  <div class="popup-actors"><div><span>Người đánh tiếp</span><strong id="popup-striker"></strong></div><span aria-hidden="true">→</span><div><span>Người nhận đề xuất</span><strong id="popup-receiver"></strong></div></div>
+          <div id="quick-picker" hidden>
+            <div class="quick-head"><strong id="quick-title">Cú đánh tiếp theo</strong><span>22 kỹ thuật</span></div>
+            <div id="shot-tabs" class="shot-tabs" role="group" aria-label="Nhóm kỹ thuật"></div>
+            <div id="quick-shots" class="quick-shots"></div>
+          </div>
+
+  <div id="popup-options" hidden><div class="popup-option-group" role="group" aria-label="Hướng đánh"><span>Hướng đánh</span><div><button class="smallbtn" data-popup-lane="straight">Thẳng sân</button><button class="smallbtn" data-popup-lane="cross">Chéo sân</button><button class="smallbtn" data-popup-lane="middle">Vào giữa</button></div></div>
+  <div class="popup-option-group" role="group" aria-label="Cách đánh"><span>Cách đánh</span><div><button class="smallbtn" data-popup-stroke="forehand">Thuận tay</button><button class="smallbtn" data-popup-stroke="backhand">Trái tay</button></div></div>
+  <div class="popup-selection"><strong id="popup-shot"></strong><span id="popup-duration"></span></div><button class="smallbtn" id="popup-smart">Gợi ý điểm rơi</button></div>
+ </div>
+ <div class="popup-footer"><p id="popup-feedback" role="status" aria-live="polite"></p><button class="btn primary" id="popup-save-next" disabled>Lưu & thêm cú tiếp theo</button><div><button class="smallbtn" id="popup-court" disabled>Chỉnh trên sân</button><button class="smallbtn" id="popup-save-finish" disabled>Lưu & đóng</button></div><button class="textbtn danger-text" id="popup-cancel" hidden>Hủy cú mới</button></div>
+</dialog>
+<dialog class="story-dialog" id="story-dialog" aria-labelledby="story-title"><div class="popup-header"><div><h2 id="story-title">Rally Storyboard</h2><p>Chọn khung hình để chuyển đến bước</p></div><button class="smallbtn" id="story-close" aria-label="Đóng storyboard">✕</button></div><div id="story-frames" class="story-frames"></div></dialog>
+<dialog class="step-menu-dialog" id="step-dialog" aria-labelledby="step-dialog-title"><div class="popup-header"><h2 id="step-dialog-title">Tùy chọn bước</h2><button class="smallbtn" id="step-dialog-close" aria-label="Đóng tùy chọn">✕</button></div><div class="step-menu-options"><button class="smallbtn" id="step-edit">Chỉnh sửa</button><button class="smallbtn" id="step-copy">Nhân bản</button><button class="smallbtn" id="step-delete">Xóa bước</button></div></dialog>
 <dialog id="rig-dialog" class="rig-dialog" aria-labelledby="rig-title">
  <div class="rig-header"><div><h2 id="rig-title">Nhân vật Soft Clay</h2><p>Quan sát model Blender có bộ xương và clip kỹ thuật đánh cầu.</p></div><button class="smallbtn" id="rig-close" aria-label="Đóng xem cận cảnh">✕</button></div>
  <div class="rig-preview"><canvas id="rig-canvas" aria-label="Nhân vật 3D và động tác đánh cầu"></canvas><span id="rig-stage" class="rig-stage">Tư thế sẵn sàng</span><span id="rig-model-status" class="rig-model-status" aria-live="polite">Đang chuẩn bị model…</span></div>
@@ -143,18 +159,20 @@
   <p id="capture-saved" class="capture-note">Clip lưu trên trình duyệt này (không đồng bộ giữa thiết bị); xuất JSON để sao lưu. Video không được lưu.</p>
  </div>
 </dialog>
-<script src="shots.js?v=3.7"></script>
-<script src="clay-capture.js?v=3.7"></script>
-<script src="clay-rig.js?v=3.7"></script>
-<script src="model.js?v=3.7"></script>
-<script src="court.js?v=3.7"></script>
-<script src="clay-player.js?v=3.7"></script>
-<script src="clay-asset.js?v=3.7"></script>
-<script src="clay-mesh.js?v=3.7"></script>
-<script src="court3d.js?v=3.7"></script>
-<script src="samples.js?v=3.7"></script>
-<script src="storage.js?v=3.7"></script>
-<script src="app.js?v=3.7"></script>
-<script src="capture-studio.js?v=3.7"></script>
+<script src="shots.js?v=3.8"></script>
+<script src="tactics.js?v=3.8"></script>
+<script src="clay-capture.js?v=3.8"></script>
+<script src="clay-rig.js?v=3.8"></script>
+<script src="model.js?v=3.8"></script>
+<script src="court.js?v=3.8"></script>
+<script src="clay-player.js?v=3.8"></script>
+<script src="clay-asset.js?v=3.8"></script>
+<script src="clay-mesh.js?v=3.8"></script>
+<script src="court3d.js?v=3.8"></script>
+<script src="samples.js?v=3.8"></script>
+<script src="storage.js?v=3.8"></script>
+<script src="app.js?v=3.8"></script>
+<script src="capture-studio.js?v=3.8"></script>
+<script src="pwa.js?v=3.8"></script>
 </body>
 </html>
