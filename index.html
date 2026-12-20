@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=3.8">
+<link rel="stylesheet" href="style.css?v=3.8.1">
 </head>
 <body>
 <a class="skip-link" href="#board">Đến bảng chiến thuật</a>
@@ -87,7 +87,7 @@
           <div class="editor-actions"><span id="editor-hint">Kéo vị trí và quả cầu, rồi thêm bước.</span><button class="btn secondary" id="update-step" disabled>Cập nhật bước</button><button class="btn primary" id="add-step">+ Vị trí xuất phát</button></div>
         </div>
       </div>
-      <div class="mobile-action" id="mobile-action"><button id="mobile-play" class="playbtn" aria-label="Phát lại pha cầu" disabled>▶</button><span id="mobile-draft-label">Vị trí xuất phát</span><button class="btn primary" id="mobile-shot">+ Vị trí xuất phát</button><button class="smallbtn" id="mobile-picker" hidden>Đổi cú</button></div>
+      <div class="mobile-action shot-dock" id="mobile-action" role="group" aria-label="Thao tác nhanh pha cầu"><button id="mobile-play" class="playbtn" aria-label="Phát lại pha cầu" disabled>▶</button><div class="dock-status"><span class="dock-label">Pha cầu</span><span id="mobile-draft-label">Chưa có bước</span></div><button class="btn primary" id="mobile-shot">+ Thêm cú đánh</button><button class="smallbtn" id="mobile-picker" hidden>Đổi cú</button></div>
     </section>
     <aside class="rightpanel panel" id="library">
       <div class="sidebar-section"><h2>Đội hình mẫu</h2><p class="aside-subtitle">Chọn tình huống để bắt đầu</p>
@@ -107,7 +107,7 @@
     </section>
     <div class="bottomrow"><span>Phím tắt: phím mũi tên để di chuyển · Space để vẽ điểm · Ctrl/⌘ Z để hoàn tác.</span></div>
 </main>
-<footer><span>CourtLab · V3.8</span><span>Bảng chiến thuật cầu lông</span></footer>
+<footer><span>CourtLab · V3.8.1</span><span>Bảng chiến thuật cầu lông</span></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="shot-popup" class="shot-popup" aria-labelledby="popup-title">
  <div class="popup-header"><div><h2 id="popup-title">Thêm cú đánh</h2><p id="popup-subtitle">Chọn kỹ thuật</p></div><button class="smallbtn popup-close" id="popup-close" aria-label="Đóng popup">✕</button></div>
@@ -159,20 +159,20 @@
   <p id="capture-saved" class="capture-note">Clip lưu trên trình duyệt này (không đồng bộ giữa thiết bị); xuất JSON để sao lưu. Video không được lưu.</p>
  </div>
 </dialog>
-<script src="shots.js?v=3.8"></script>
-<script src="tactics.js?v=3.8"></script>
-<script src="clay-capture.js?v=3.8"></script>
-<script src="clay-rig.js?v=3.8"></script>
-<script src="model.js?v=3.8"></script>
-<script src="court.js?v=3.8"></script>
-<script src="clay-player.js?v=3.8"></script>
-<script src="clay-asset.js?v=3.8"></script>
-<script src="clay-mesh.js?v=3.8"></script>
-<script src="court3d.js?v=3.8"></script>
-<script src="samples.js?v=3.8"></script>
-<script src="storage.js?v=3.8"></script>
-<script src="app.js?v=3.8"></script>
-<script src="capture-studio.js?v=3.8"></script>
-<script src="pwa.js?v=3.8"></script>
+<script src="shots.js?v=3.8.1"></script>
+<script src="tactics.js?v=3.8.1"></script>
+<script src="clay-capture.js?v=3.8.1"></script>
+<script src="clay-rig.js?v=3.8.1"></script>
+<script src="model.js?v=3.8.1"></script>
+<script src="court.js?v=3.8.1"></script>
+<script src="clay-player.js?v=3.8.1"></script>
+<script src="clay-asset.js?v=3.8.1"></script>
+<script src="clay-mesh.js?v=3.8.1"></script>
+<script src="court3d.js?v=3.8.1"></script>
+<script src="samples.js?v=3.8.1"></script>
+<script src="storage.js?v=3.8.1"></script>
+<script src="app.js?v=3.8.1"></script>
+<script src="capture-studio.js?v=3.8.1"></script>
+<script src="pwa.js?v=3.8.1"></script>
 </body>
 </html>

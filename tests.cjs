@@ -183,9 +183,14 @@ test('zoom and pan limits avoid showing blank edges',()=>{
 test('3D quality tiers choose bounded pixel densities and mesh fallback',()=>{
  assert.deepEqual(Tactics.quality('eco',3),{dpr:1,mesh:false});assert.deepEqual(Tactics.quality('balanced',3),{dpr:1.5,mesh:true});assert.deepEqual(Tactics.quality('detail',3),{dpr:2,mesh:true});
 });
-test('V3.8 service worker manifest covers all local script and stylesheet URLs',()=>{
+test('V3.8.1 service worker manifest covers all local script and stylesheet URLs',()=>{
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),sw=fs.readFileSync(path.join(__dirname,'sw.js'),'utf8'),manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.webmanifest'),'utf8'));
- for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=3\.8)"/g)){assert.ok(sw.includes("'"+match[1]+"'"),match[1]);assert.ok(fs.existsSync(path.join(__dirname,match[1].split('?')[0])));}
+ for(const match of html.matchAll(/(?:src|href)="([^"]+\?v=3\.8\.1)"/g)){assert.ok(sw.includes("'"+match[1]+"'"),match[1]);assert.ok(fs.existsSync(path.join(__dirname,match[1].split('?')[0])));}
  assert.equal(manifest.scope,'./');for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(__dirname,icon.src)));
 });
-console.log(passed+' total tests for CourtLab V3.8 passed');
+test('persistent shot dock is not restricted to mobile or board intersection',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),app=fs.readFileSync(path.join(__dirname,'app.js'),'utf8'),css=fs.readFileSync(path.join(__dirname,'style.css'),'utf8');
+ assert.match(html,/id="mobile-shot">\+ Thêm cú đánh/);assert.match(app, /mobile-shot'\)\.onclick=\(\)=>commitStep\(true\)/);
+ assert.doesNotMatch(app,/IntersectionObserver.*mobile-action/);assert.match(css,/\.boardpanel \.shot-dock\{display:flex;position:fixed/);
+});
+console.log(passed+' total tests for CourtLab V3.8.1 passed');

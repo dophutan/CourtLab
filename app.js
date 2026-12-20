@@ -245,7 +245,7 @@ function updateEditor(){
  $('#advanced-toggle').hidden=first||!quickMode;$('#advanced-toggle').setAttribute('aria-expanded',String(advancedOpen));$('#advanced-toggle').textContent=advancedOpen?'Thu gọn tùy chỉnh ▴':'Tùy chỉnh nâng cao ▾';
  $('#advanced-fields').hidden=first||quickMode&&!advancedOpen;$('#initial-note').hidden=selectedStep<0||!first&&!(!quickMode||advancedOpen);$('#quick-preview').hidden=first;$('#quick-preview').disabled=locked;
  if(popup.open)refreshPopup();
- $('#mobile-shot').textContent=!steps.length?'+ Vị trí xuất phát':next?'Lưu cú & tiếp':'+ Cú đánh';$('#mobile-shot').disabled=locked||steps.length>=MAX_STEPS;$('#mobile-draft-label').textContent=next?SHOTS[editor.shot].name:steps.length?steps.length+' bước':'Bắt đầu';$('#mobile-picker').hidden=!next||!quickMode;$('#reopen-popup').hidden=!next||!quickMode;$('#smart-target').hidden=!next;$('#story-open').disabled=locked||next||!steps.length;$('#step-menu').disabled=locked||next||selectedStep<0;
+ $('#mobile-shot').textContent=next?'✓ Lưu cú & tiếp':'+ Thêm cú đánh';$('#mobile-shot').title=!steps.length?'Lưu vị trí hiện tại và bắt đầu pha cầu':next?'Lưu cú đang chỉnh và thêm cú tiếp theo':'Thêm cú đánh sau bước đã chọn';$('#mobile-shot').disabled=locked||steps.length>=MAX_STEPS;$('#mobile-draft-label').textContent=next?SHOTS[editor.shot].name:steps.length?Math.max(0,steps.length-1)+' cú đánh':'Chưa có bước';$('#mobile-picker').hidden=!next||!quickMode;$('#reopen-popup').hidden=!next||!quickMode;$('#smart-target').hidden=!next;$('#story-open').disabled=locked||next||!steps.length;$('#step-menu').disabled=locked||next||selectedStep<0;
  $('#update-step').hidden=first&&selectedStep<0||next;
  $('#add-step').textContent=!steps.length?'+ Vị trí xuất phát':next?'✓ Lưu cú & tiếp':'+ Cú tiếp theo';
  $('#add-step').disabled=locked||steps.length>=MAX_STEPS;
@@ -319,10 +319,10 @@ function saveStep(){
  if(playing||isInterpolated||steps.length>=MAX_STEPS||steps.length&&mode!=='next')return false;
  remember();const i=selectedStep+1;steps.splice(i,0,record());if(i>0)rememberShot(editor.shot);projectChanged=true;selectStep(i);notify(i===0?'Đã tạo vị trí xuất phát':'Đã lưu '+SHOTS[steps[i].shot].name);return true;
 }
-function commitStep(){
+function commitStep(fromDock=false){
  if(playing||isInterpolated||steps.length>=MAX_STEPS)return;
- if(steps.length&&mode==='edit'){if(quickMode)openShotPopup();else{startNext();if(matchMedia('(max-width:600px)').matches)$('.step-editor').scrollIntoView({block:'nearest'});}return;}
- if(saveStep()&&quickMode&&steps.length<MAX_STEPS)openShotPopup();
+ if(steps.length&&mode==='edit'){if(quickMode)openShotPopup();else{startNext();$('.step-editor').scrollIntoView({block:'center'});$('#shot-type').focus({preventScroll:true});}return;}
+ if(saveStep()&&steps.length<MAX_STEPS){if(quickMode)openShotPopup();else if(fromDock===true&&steps.length===1){startNext();$('.step-editor').scrollIntoView({block:'center'});$('#shot-type').focus({preventScroll:true});}}
 }
 function actorLabel(id){return id===''?'Chưa chọn':ids[Number(id)]+' · '+names[Number(id)];}
 function refreshPopup(){
@@ -343,7 +343,7 @@ $('#popup-save-finish').onclick=()=>{if(saveStep())closeShotPopup();};
 $('#popup-court').onclick=()=>{closeShotPopup();setTool('move');requestAnimationFrame(()=>{viewport.scrollIntoView({block:'center',behavior:'instant'});canvas.focus({preventScroll:true});});};
 $('#popup-cancel').onclick=()=>{closeShotPopup();$('#cancel-next').click();};
 $('#reopen-popup').onclick=openShotPopup;$('#mobile-picker').onclick=openShotPopup;
-$('#add-step').onclick=commitStep;$('#mobile-shot').onclick=commitStep;
+$('#add-step').onclick=commitStep;$('#mobile-shot').onclick=()=>commitStep(true);
 $$('[data-popup-lane]').forEach(b=>b.onclick=()=>{if(mode==='next')applyLane(b.dataset.popupLane);});
 $$('[data-popup-stroke]').forEach(b=>b.onclick=()=>{if(mode==='next'&&prepareEdit()){editor=meta({...editor,stroke:b.dataset.popupStroke});writeEditor();finishEdit();}});
 function suggestTarget(){if(mode!=='next'||editor.striker===''||!prepareEdit())return;const pick=CourtTactics.smartTarget(state,editor.striker,editor.shot);state.ball=pick.point;editor.target='ball';editor.receiver=pick.receiver;quickTargetTouched=true;popupLane='';writeEditor();finishEdit();notify('Đã gợi ý điểm rơi vào khoảng trống.');}
@@ -460,7 +460,7 @@ window.addEventListener('hashchange',activeNav);activeNav();
 window.addEventListener('beforeunload',e=>{if(storageFailed){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',()=>{if(!playing)persist();});
 new ResizeObserver(()=>{setZoom(zoom);render();}).observe(court);syncOrientation();resetZoom();
-if(typeof IntersectionObserver!=='undefined')new IntersectionObserver(([e])=>$('#mobile-action').classList.toggle('in-view',e.isIntersecting),{threshold:0}).observe($('.boardpanel'));else $('#mobile-action').classList.add('in-view');
+// Persistent shot dock: independent of the board's scroll/intersection state.
 try{CourtStorage.migrate();}catch{notify('Không thể nhập bản lưu cũ; bản gốc vẫn được giữ nguyên.');}
 try{const saved=CourtStorage.loadDraft();if(saved){restore({...saved,projectChanged:!!saved.projectChanged});notify('Đã khôi phục bản nháp');}else{syncNames();writeEditor();writeTitle();setTool('move');updateTimeline();}}catch{syncNames();writeEditor();writeTitle();setTool('move');updateTimeline();notify('Không thể khôi phục bản nháp cũ.');}
 renderLibrary();

@@ -247,3 +247,27 @@ body.popup-open{overflow:hidden}
 #popup-feedback{font-size:11px;color:#b9d2b9;margin:0;line-height:1.3}#popup-feedback:empty{display:none}
 #popup-title{overflow-wrap:anywhere}.shot-popup .shot-tabs .smallbtn{min-height:44px}
 @media(max-width:600px){.mobile-toolbar .smallbtn{font-weight:600}.court-stage .courtfoot{margin-top:7px}.shot-popup .popup-body{scrollbar-width:thin}}
+
+/* V3.8.1 — A single, persistent shot action on every screen. */
+:root{--shot-dock-space:88px}
+html{scroll-padding-bottom:var(--shot-dock-space)}
+body{padding-bottom:var(--shot-dock-space)}
+.boardpanel .shot-dock{display:flex;position:fixed;z-index:35;left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(530px,calc(100% - 24px));align-items:center;gap:10px;background:#17251ff7;border:1px solid #4a6550;border-radius:15px;padding:9px 12px;box-shadow:0 8px 32px #0009;isolation:isolate}
+.shot-dock .playbtn{width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+.shot-dock .dock-status{display:flex;flex-direction:column;min-width:0;flex:0 1 112px;line-height:1.2;overflow:hidden}
+.shot-dock .dock-label{font-size:10px;color:var(--muted);font-weight:600}
+.shot-dock #mobile-draft-label{font-size:12px;font-weight:650;color:#e0edda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.shot-dock .btn.primary{flex:1;min-height:44px;min-width:0;font-size:14px;font-weight:750;white-space:nowrap;padding:9px 13px;text-align:center}
+.shot-dock .smallbtn{min-height:44px;flex:none;white-space:nowrap}
+.popup-open .boardpanel .shot-dock{display:none}
+.focused-board{padding-bottom:var(--shot-dock-space)!important;scroll-padding-bottom:var(--shot-dock-space)}
+.step-editor :is(button,input,select,textarea){scroll-margin-bottom:14px}
+#toast{bottom:calc(var(--shot-dock-space) + 8px)}
+@media(max-width:600px){
+ :root{--shot-dock-space:calc(66px + env(safe-area-inset-bottom))}
+ .boardpanel .shot-dock{left:0;right:0;bottom:0;transform:none;width:100%;border-radius:12px 12px 0 0;border-width:1px 0 0;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:7px}
+ .shot-dock .dock-status{flex-basis:66px}
+ .shot-dock .btn.primary{font-size:13px;padding-inline:9px}
+}
+@media(max-width:390px){.shot-dock .dock-status{display:none}.shot-dock .btn.primary{font-size:14px}}
+@media(max-height:500px){.boardpanel .shot-dock{bottom:0;padding-block:6px max(6px,env(safe-area-inset-bottom))}.shot-dock .btn.primary,.shot-dock .smallbtn{min-height:44px}}

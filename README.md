@@ -1,4 +1,4 @@
-# CourtLab V3.8 — Badminton tactics board
+# CourtLab V3.8.1 — Badminton tactics board
 Ứng dụng chiến thuật cầu lông đánh đôi chạy hoàn toàn trên trình duyệt, không cần backend.
 Giữ nguyên sân đánh đôi và bốn chấm kéo thả, hỗ trợ chuột, cảm ứng và bàn phím.
 
@@ -75,3 +75,7 @@ Quick mode opens a real modal: a bottom sheet on narrow screens, a side-aligned 
 - Ghost Position shows previous saved coordinates; Storyboard displays frames; long-press a step for operations (button alternative). 3D Eco uses procedural characters, Balanced and Detail use lazy-loaded court GLBs at capped pixel density; close-up Studio still lazy loads detailed GLB.
 - Web manifest and service worker cache the static builder shell, with GLB caching on demand. No video is uploaded; offline Motion Capture inference needs its external model/runtime and may be unavailable. Installation depends on browser support.
 - `responsive-check.html` is a noindex developer QA harness with actual iframe viewports and a separate `?qa=1` storage namespace. The QA reset only clears that namespace. This is responsive layout simulation, not physical device/GPU testing.
+
+## V3.8.1 — Always-visible shot actions
+
+The shot dock stays fixed on desktop, tablet and mobile (including focused court mode), independent of scroll position. Start a new rally with **+ Thêm cú đánh**: it records the initial positions and opens the Quick picker, or starts the manual Pro editor. During an unsaved shot the same button becomes **Lưu cú & tiếp**. It is hidden behind the Quick dialog to avoid competing actions. Bottom scroll space preserves access to content and controls.
